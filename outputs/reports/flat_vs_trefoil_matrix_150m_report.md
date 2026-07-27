@@ -5,28 +5,29 @@
 Foram reexecutados os modelos magnetodinamicos 2D no Gmsh/GetDP para tres
 cabos Prysmian Voltalene 20/35 kV, 1x150 mm2 Al, codigo 46564537. O trecho
 comparado possui 150 m, espacamento entre centros de 40 mm, frequencia de
-60 Hz, temperatura de 20 C e blindagens aterradas nas duas extremidades.
+60 Hz, temperatura eletrica de 90 C e blindagens aterradas em apenas uma
+extremidade.
 O dominio nominal e circular, com raio de 1,0 m e condicao `Az = 0`.
 
 O ponto de operacao foi refeito para um banco ideal puramente capacitivo:
 **300 A, fator de potencia 0 adiantado**, isto e, a corrente adianta a tensao
 em 90 graus. Nessa condicao, a grandeza assinada
-`V_envio - V_recebimento` e **-13.012600 V na formacao
-plana** e **-11.673878 V no trifolio**. Os sinais
+`V_envio - V_recebimento` e **-13.040142 V na formacao
+plana** e **-11.690800 V no trifolio**. Os sinais
 negativos indicam elevacao, e nao queda, da tensao no recebimento.
 
 Expressa como elevacao positiva, o resultado e
-**13.012600 V na formacao plana** e
-**11.673878 V no trifolio**. A formacao plana acrescenta
-somente **1.338721 V**, ou
-**11.467667%** da elevacao no trifolio e apenas
-**0.003824919%** de 35 kV.
+**13.040142 V na formacao plana** e
+**11.690800 V no trifolio**. A formacao plana acrescenta
+somente **1.349342 V**, ou
+**11.541915%** da elevacao no trifolio e apenas
+**0.003855263%** de 35 kV.
 
 Na pratica, para este trecho de 150 m, a diferenca de tensao entre as
 formacoes e desprezivel. A maior reatancia da formacao plana aumenta um pouco
 a elevacao causada pela corrente capacitiva, mas o comprimento e curto e a
 impedancia serie total continua muito pequena diante de 35 kV. O trifolio
-reduz `X1` em **11.464831%**, uma
+reduz `X1` em **11.536339%**, uma
 diferenca relevante para parametrizacao, sem tornar sua adocao imperativa
 pelo criterio de tensao neste comprimento.
 
@@ -45,15 +46,15 @@ a construcao da blindagem de cobre foi conferida na pagina 3.
 | overall_diameter             | mm        | 39.0       | 39.0        |            7 | Exact geometric input                                                        |
 | copper_screen_area           | mm2       | 6          | 6           |            3 | Equivalent annulus with conductivity scaling                                 |
 | maximum_dc_resistance_20c    | ohm/km    | 0.206      | 0.206       |            7 | Electrical calibration target                                                |
-| calculated_flat_R1_ac_20c    | ohm/km    | not listed | 0.210029097 |            7 | Gmsh/GetDP result at 60 Hz                                                   |
-| calculated_trefoil_R1_ac_20c | ohm/km    | not listed | 0.208647801 |            7 | Gmsh/GetDP result at 60 Hz                                                   |
+| calculated_flat_R1_ac_20c    | ohm/km    | not listed | 0.265023068 |            7 | Gmsh/GetDP result at 60 Hz                                                   |
+| calculated_trefoil_R1_ac_20c | ohm/km    | not listed | 0.265034886 |            7 | Gmsh/GetDP result at 60 Hz                                                   |
 
 A resistencia de catalogo, 0,206 ohm/km, e uma resistencia CC maxima a
-20 C. Ela foi usada para calibrar a condutividade equivalente do aluminio.
-As resistencias `R1` calculadas em CA incluem efeito pelicular, proximidade e
-perdas refletidas pelas blindagens: ficam
-1.955872% acima do valor CC na formacao plana e
-1.285340% acima no trifolio.
+20 C. Ela foi usada como referencia de calibracao e corrigida termicamente
+para 90 C no estudo atual. As resistencias `R1` calculadas em CA incluem
+efeito pelicular, proximidade e perdas refletidas pelas blindagens: ficam
+28.651975% acima do valor CC na formacao plana e
+28.657712% acima no trifolio.
 
 ## Validacao independente da reatancia
 
@@ -68,8 +69,8 @@ de 40 mm e frequencia de 60 Hz usados no FEM:
 
 | Formacao   |   Dm (mm) |   L analitica (mH/km) |   X analitica (ohm/km) |   X FEM (ohm/km) |   FEM vs. analitico (%) |
 |:-----------|----------:|----------------------:|-----------------------:|-----------------:|------------------------:|
-| flat       |   50.3968 |              0.44436  |               0.16752  |         0.167002 |               -0.309456 |
-| trefoil    |   40      |              0.398202 |               0.150119 |         0.149824 |               -0.196103 |
+| flat       |   50.3968 |              0.44436  |               0.16752  |         0.167384 |              -0.0811421 |
+| trefoil    |   40      |              0.398202 |               0.150119 |         0.150071 |              -0.0316616 |
 
 As diferencas FEM versus formula analitica sao inferiores a 1%, o que
 confirma que a diferenca entre as reatancias plana e trifolio e explicada
@@ -82,10 +83,10 @@ aluminio de 150 mm2:
 
 | Catalogo                 | Formacao   |   Frequencia (Hz) |   Espacamento catalogo (mm) |   X catalogo (ohm/km) |   X FEM na frequencia (ohm/km) |   FEM vs. catalogo (%) |
 |:-------------------------|:-----------|------------------:|----------------------------:|----------------------:|-------------------------------:|-----------------------:|
-| Prysmian Group Baltics   | flat       |                50 |                          70 |                  0.2  |                       0.139168 |               -30.416  |
-| Prysmian Group Baltics   | trefoil    |                50 |                          34 |                  0.11 |                       0.124854 |                13.5033 |
-| Nexans La Triveneta Cavi | flat       |                50 |                         nan |                  0.17 |                       0.139168 |               -18.1365 |
-| Nexans La Triveneta Cavi | trefoil    |                50 |                         nan |                  0.11 |                       0.124854 |                13.5033 |
+| Prysmian Group Baltics   | flat       |                50 |                          70 |                  0.2  |                       0.139487 |               -30.2567 |
+| Prysmian Group Baltics   | trefoil    |                50 |                          34 |                  0.11 |                       0.125059 |                13.6904 |
+| Nexans La Triveneta Cavi | flat       |                50 |                         nan |                  0.17 |                       0.139487 |               -17.949  |
+| Nexans La Triveneta Cavi | trefoil    |                50 |                         nan |                  0.11 |                       0.125059 |                13.6904 |
 
 O [catalogo Prysmian Group Baltics](https://baltics.prysmiangroup.com/sites/default/files/atoms/files/Prysmian-Group-Baltics_Catalogue_PowerCables_EN-2022-april.pdf) informa, para o
 AXQJ-TT Pure TSLI 12/20(24) kV 1x150/25 Al, `0,11 ohm/km` em trifolio e
@@ -111,14 +112,15 @@ ohm/km no trifolio, coerentes com a ordem de grandeza publicada.
 
 - Formulacao: magnetodinamica 2D em frequencia, potencial vetor `A-z` com
   gradientes longitudinais de tensao.
-- Frequencia e temperatura: 60 Hz e 20 C.
+- Frequencia e temperatura: 60 Hz e 90 C.
 - Operacao: 300 A, fator de potencia 0 adiantado; corrente a +90 graus.
 - Malha nos condutores de aluminio e blindagens: 0,10 mm.
-- Malha na isolacao e cobertura: 1,0 mm.
+- Malha na isolacao e cobertura: 0,25 mm.
+- Regiao de ar proxima aos cabos: 0,50 mm.
 - Distancia entre centros: 40 mm; diametro externo: 39 mm.
 - Raio do dominio de calculo: 1.0 m.
-- Blindagens: gradiente longitudinal nulo, representando aterramento solido
-  em ambas as extremidades.
+- Blindagens: corrente longitudinal nula, representando aterramento em apenas
+  uma extremidade e extremidade oposta aberta.
 - Matriz: tres excitacoes independentes de 1 A, uma por fase; cada coluna de
   `Zabc` resulta dos tres gradientes de tensao calculados.
 
@@ -171,35 +173,35 @@ representam a fase excitada. As unidades sao ohm/km.
 
 ### Formacao plana, por km
 
-| linha/coluna   | IA                   | IB                   | IC                   |
-|:---------------|:---------------------|:---------------------|:---------------------|
-| VA             | 0.268773 + j0.376195 | 0.063561 + j0.225297 | 0.056586 + j0.174692 |
-| VB             | 0.063561 + j0.225297 | 0.276248 + j0.373895 | 0.063562 + j0.225298 |
-| VC             | 0.056586 + j0.174692 | 0.063562 + j0.225298 | 0.268775 + j0.376201 |
+| linha/coluna   | IA                    | IB                   | IC                    |
+|:---------------|:----------------------|:---------------------|:----------------------|
+| VA             | 0.264949 + j0.392219  | 0.000152 + j0.242227 | -0.000291 + j0.190211 |
+| VB             | 0.000152 + j0.242227  | 0.265183 + j0.392382 | 0.000152 + j0.242225  |
+| VC             | -0.000291 + j0.190211 | 0.000152 + j0.242225 | 0.264949 + j0.392214  |
 
 ### Formacao plana, trecho de 150 m
 
-| linha/coluna   | IA                   | IB                   | IC                   |
-|:---------------|:---------------------|:---------------------|:---------------------|
-| VA             | 0.040316 + j0.056429 | 0.009534 + j0.033794 | 0.008488 + j0.026204 |
-| VB             | 0.009534 + j0.033794 | 0.041437 + j0.056084 | 0.009534 + j0.033795 |
-| VC             | 0.008488 + j0.026204 | 0.009534 + j0.033795 | 0.040316 + j0.056430 |
+| linha/coluna   | IA                    | IB                   | IC                    |
+|:---------------|:----------------------|:---------------------|:----------------------|
+| VA             | 0.039742 + j0.058833  | 0.000023 + j0.036334 | -0.000044 + j0.028532 |
+| VB             | 0.000023 + j0.036334  | 0.039777 + j0.058857 | 0.000023 + j0.036334  |
+| VC             | -0.000044 + j0.028532 | 0.000023 + j0.036334 | 0.039742 + j0.058832  |
 
 ### Trifolio, por km
 
 | linha/coluna   | IA                   | IB                   | IC                   |
 |:---------------|:---------------------|:---------------------|:---------------------|
-| VA             | 0.275841 + j0.373224 | 0.067195 + j0.223404 | 0.067194 + j0.223403 |
-| VB             | 0.067195 + j0.223404 | 0.275844 + j0.373231 | 0.067195 + j0.223406 |
-| VC             | 0.067194 + j0.223403 | 0.067195 + j0.223406 | 0.275843 + j0.373231 |
+| VA             | 0.265181 + j0.392287 | 0.000147 + j0.242217 | 0.000146 + j0.242215 |
+| VB             | 0.000147 + j0.242217 | 0.265181 + j0.392288 | 0.000146 + j0.242215 |
+| VC             | 0.000146 + j0.242215 | 0.000146 + j0.242215 | 0.265181 + j0.392285 |
 
 ### Trifolio, trecho de 150 m
 
 | linha/coluna   | IA                   | IB                   | IC                   |
 |:---------------|:---------------------|:---------------------|:---------------------|
-| VA             | 0.041376 + j0.055984 | 0.010079 + j0.033511 | 0.010079 + j0.033510 |
-| VB             | 0.010079 + j0.033511 | 0.041377 + j0.055985 | 0.010079 + j0.033511 |
-| VC             | 0.010079 + j0.033510 | 0.010079 + j0.033511 | 0.041376 + j0.055985 |
+| VA             | 0.039777 + j0.058843 | 0.000022 + j0.036332 | 0.000022 + j0.036332 |
+| VB             | 0.000022 + j0.036332 | 0.039777 + j0.058843 | 0.000022 + j0.036332 |
+| VC             | 0.000022 + j0.036332 | 0.000022 + j0.036332 | 0.039777 + j0.058843 |
 
 ![Mapa de resistencias](../figures/getdp_rabc_heatmaps.png)
 
@@ -222,87 +224,132 @@ quantificam o acoplamento entre sequencias.
 
 | linha/coluna   | I0                    | I1                   | I2                    |
 |:---------------|:----------------------|:---------------------|:----------------------|
-| V0             | 0.393738 + j0.792288  | 0.011534 - j0.012223 | -0.016352 - j0.003882 |
-| V1             | -0.016352 - j0.003882 | 0.210029 + j0.167002 | -0.028803 + j0.019121 |
-| V2             | 0.011534 - j0.012223  | 0.030962 + j0.015382 | 0.210029 + j0.167002  |
+| V0             | 0.265035 + j0.842047  | 0.014952 - j0.008890 | -0.015177 - j0.008500 |
+| V1             | -0.015177 - j0.008500 | 0.265023 + j0.167384 | -0.029874 + j0.017499 |
+| V2             | 0.014952 - j0.008890  | 0.030092 + j0.017123 | 0.265023 + j0.167384  |
 
 ### Formacao plana, trecho de 150 m
 
 | linha/coluna   | I0                    | I1                   | I2                    |
 |:---------------|:----------------------|:---------------------|:----------------------|
-| V0             | 0.059061 + j0.118843  | 0.001730 - j0.001833 | -0.002453 - j0.000582 |
-| V1             | -0.002453 - j0.000582 | 0.031504 + j0.025050 | -0.004320 + j0.002868 |
-| V2             | 0.001730 - j0.001833  | 0.004644 + j0.002307 | 0.031504 + j0.025050  |
+| V0             | 0.039755 + j0.126307  | 0.002243 - j0.001334 | -0.002277 - j0.001275 |
+| V1             | -0.002277 - j0.001275 | 0.039753 + j0.025108 | -0.004481 + j0.002625 |
+| V2             | 0.002243 - j0.001334  | 0.004514 + j0.002568 | 0.039753 + j0.025108  |
 
 ### Trifolio, por km
 
-| linha/coluna   | I0                    | I1                    | I2                    |
-|:---------------|:----------------------|:----------------------|:----------------------|
-| V0             | 0.410232 + j0.820037  | -0.000001 - j0.000003 | -0.000001 - j0.000003 |
-| V1             | -0.000001 - j0.000003 | 0.208648 + j0.149824  | -0.000001 - j0.000000 |
-| V2             | -0.000001 - j0.000003 | 0.000001 - j0.000001  | 0.208648 + j0.149824  |
+| linha/coluna   | I0                    | I1                   | I2                    |
+|:---------------|:----------------------|:---------------------|:----------------------|
+| V0             | 0.265474 + j0.876718  | 0.000001 + j0.000001 | -0.000001 + j0.000001 |
+| V1             | -0.000001 + j0.000001 | 0.265035 + j0.150071 | -0.000000 - j0.000000 |
+| V2             | 0.000001 + j0.000001  | 0.000000 - j0.000000 | 0.265035 + j0.150071  |
 
 ### Trifolio, trecho de 150 m
 
-| linha/coluna   | I0                    | I1                    | I2                    |
-|:---------------|:----------------------|:----------------------|:----------------------|
-| V0             | 0.061535 + j0.123006  | -0.000000 - j0.000000 | -0.000000 - j0.000000 |
-| V1             | -0.000000 - j0.000000 | 0.031297 + j0.022474  | -0.000000 - j0.000000 |
-| V2             | -0.000000 - j0.000000 | 0.000000 - j0.000000  | 0.031297 + j0.022474  |
+| linha/coluna   | I0                    | I1                   | I2                    |
+|:---------------|:----------------------|:---------------------|:----------------------|
+| V0             | 0.039821 + j0.131508  | 0.000000 + j0.000000 | -0.000000 + j0.000000 |
+| V1             | -0.000000 + j0.000000 | 0.039755 + j0.022511 | -0.000000 - j0.000000 |
+| V2             | 0.000000 + j0.000000  | 0.000000 - j0.000000 | 0.039755 + j0.022511  |
 
 Os termos de sequencia positiva sao:
 
-- plana: `Z1 = 0.210029097 + j0.167001534 ohm/km`;
-- trifolio: `Z1 = 0.208647801 + j0.149824418 ohm/km`.
+- plana: `Z1 = 0.265023068 + j0.167384006 ohm/km`;
+- trifolio: `Z1 = 0.265034886 + j0.150071275 ohm/km`.
 
 ## Comparacao pratica para 150 m
 
 | Grandeza                     | Unidade   |        Plana |       Trifolio |   Plana - trifolio |   Diferenca vs. trifolio (%) |
 |:-----------------------------|:----------|-------------:|---------------:|-------------------:|-----------------------------:|
-| R1                           | ohm/km    |    0.210029  |    0.208648    |          0.0013813 |                  0.662023    |
-| X1                           | ohm/km    |    0.167002  |    0.149824    |          0.0171771 |                 11.4648      |
-| Z1_magnitude                 | ohm/km    |    0.268331  |    0.256868    |          0.0114632 |                  4.46268     |
-| Z1_angle                     | deg       |   38.4894    |   35.6811      |          2.80833   |                  7.87063     |
-| average_line_drop            | V         |  -13.0126    |  -11.6739      |         -1.33872   |                 11.4677      |
-| line_drop_spread             | V         |    4.18086   |    0.000108761 |          4.18075   |                  3.84397e+06 |
-| total_joule_losses           | W         | 8506.18      | 8450.24        |         55.9425    |                  0.662023    |
-| maximum_screen_current_ratio | A/A       |    0.0369051 |    0.0226605   |          0.0142447 |                 62.8614      |
+| R1                           | ohm/km    |     0.265023 |     0.265035   |        -1.1818e-05 |                 -0.00445913  |
+| X1                           | ohm/km    |     0.167384 |     0.150071   |         0.0173127  |                 11.5363      |
+| Z1_magnitude                 | ohm/km    |     0.313456 |     0.304573   |         0.00888268 |                  2.91643     |
+| Z1_angle                     | deg       |    32.2758   |    29.5199     |         2.75587    |                  9.33561     |
+| average_line_drop            | V         |   -13.0401   |   -11.6908     |        -1.34934    |                 11.5419      |
+| line_drop_spread             | V         |     4.06381  |     6.3489e-05 |         4.06375    |                  6.40071e+06 |
+| total_joule_losses           | W         | 10733.4      | 10733.9        |        -0.478639   |                 -0.00445913  |
+| maximum_screen_current_ratio | A/A       |     0        |     0          |         0          |                  0           |
 
 ![Comparacao pratica](../figures/getdp_formation_practical_comparison.png)
 
 Na tabela, `Queda media` conserva a convencao assinada
 `V_envio - V_recebimento`. Por isso, os valores negativos representam
 elevacao da tensao no recebimento. Em modulo, as elevacoes sao
-13.012600 V na formacao plana e
-11.673878 V no trifolio. O calculo usa a matriz completa
+13.040142 V na formacao plana e
+11.690800 V no trifolio. O calculo usa a matriz completa
 no dominio de fases; nao e apenas a aproximacao escalar por `R1` e `X1`.
 
 As perdas Joule totais, incluindo condutores e blindagens, sao
-8506.178 W na formacao plana e
-8450.236 W no trifolio. A diferenca e
-55.943 W, ou
-0.662023% com o trifolio como referencia.
+10733.434 W na formacao plana e
+10733.913 W no trifolio. A diferenca e
+-0.479 W, ou
+-0.004459% com o trifolio como referencia.
 As maiores correntes de blindagem por ampere de fase sao
-0.036905130 A/A e 0.022660453 A/A,
+0.000000000 A/A e 0.000000000 A/A,
 respectivamente.
+
+## Tensao blindagem-terra e comparacao ATP
+
+Para representar a blindagem aterrada em apenas uma extremidade, a corrente
+longitudinal da blindagem foi imposta como zero no FEM. O gradiente de tensao
+obtido em cada blindagem foi integrado linearmente de `x = 0`, extremidade
+aterrada, ate `x = 150 m`, extremidade aberta. O mesmo procedimento
+foi aplicado a matriz 6x6 calculada pelo ATP `CABLE PARAMETERS`, mantendo as
+correntes das blindagens iguais a zero.
+
+| Fonte   | Formacao   | Blindagem   |   V na extremidade aberta (V) |
+|:--------|:-----------|:------------|------------------------------:|
+| FEM     | flat       | A           |                       4.56933 |
+| FEM     | flat       | B           |                       2.93934 |
+| FEM     | flat       | C           |                       4.58215 |
+| FEM     | trefoil    | A           |                       2.93553 |
+| FEM     | trefoil    | B           |                       2.93555 |
+| FEM     | trefoil    | C           |                       2.93548 |
+| ATP     | flat       | A           |                       4.63486 |
+| ATP     | flat       | B           |                       2.98714 |
+| ATP     | flat       | C           |                       4.63425 |
+| ATP     | trefoil    | A           |                       2.98743 |
+| ATP     | trefoil    | B           |                       2.98722 |
+| ATP     | trefoil    | C           |                       2.98724 |
+
+![Tensao blindagem-terra](../figures/screen_voltage_to_ground_profile.png)
+
+Na extremidade aberta, a maior tensao FEM entre blindagem e terra e
+4.582146 V RMS. A comparacao direta ATP versus FEM para
+os mesmos 150 m, 300 A, 60 Hz e 90 C e:
+
+| Formacao   | Blindagem   |   FEM (V) |   ATP (V) |   ATP - FEM (V) |   Diferenca (%) |
+|:-----------|:------------|----------:|----------:|----------------:|----------------:|
+| flat       | A           |   4.56933 |   4.63486 |        0.065521 |         1.43393 |
+| flat       | B           |   2.93934 |   2.98714 |        0.0478   |         1.62623 |
+| flat       | C           |   4.58215 |   4.63425 |        0.052105 |         1.13713 |
+| trefoil    | A           |   2.93553 |   2.98743 |        0.051896 |         1.76787 |
+| trefoil    | B           |   2.93555 |   2.98722 |        0.05167  |         1.76013 |
+| trefoil    | C           |   2.93548 |   2.98724 |        0.051751 |         1.76294 |
+
+A maior diferenca percentual ATP versus FEM nesse indicador e
+1.767867%. As diferencas refletem as hipoteses
+distintas de retorno e parametrizacao de cabo: o ATP inclui o solo homogeneo
+do `CABLE PARAMETERS`, enquanto o FEM 2D usa a fronteira magnetica externa como
+referencia do dominio.
 
 ## Validacao
 
 | Validacao                             |       Valor |   Limite | Unidade   | Passou   |
 |:--------------------------------------|------------:|---------:|:----------|:---------|
-| flat_matrix_reciprocity               | 2.38821e-14 |    0.001 | %         | sim      |
-| trefoil_matrix_reciprocity            | 3.17867e-14 |    0.001 | %         | sim      |
-| flat_external_self_impedance_symmetry | 0.00130105  |    0.01  | %         | sim      |
-| trefoil_diagonal_uniformity           | 0.00095273  |    0.01  | %         | sim      |
-| flat_matrix_vs_direct_z1              | 3.10313e-14 |    0.001 | %         | sim      |
-| trefoil_matrix_vs_direct_z1           | 3.24161e-14 |    0.001 | %         | sim      |
+| flat_matrix_reciprocity               | 4.68856e-14 |    0.001 | %         | sim      |
+| trefoil_matrix_reciprocity            | 6.44785e-14 |    0.001 | %         | sim      |
+| flat_external_self_impedance_symmetry | 0.000900186 |    0.01  | %         | sim      |
+| trefoil_diagonal_uniformity           | 0.000298097 |    0.01  | %         | sim      |
+| flat_matrix_vs_direct_z1              | 3.19261e-14 |    0.001 | %         | sim      |
+| trefoil_matrix_vs_direct_z1           | 5.83513e-14 |    0.001 | %         | sim      |
 | flat_150m_scaling                     | 0           |    1e-12 | ohm       | sim      |
 | trefoil_150m_scaling                  | 0           |    1e-12 | ohm       | sim      |
 | manufacturer_pdf_available            | 1           |    1     | boolean   | sim      |
 | prysmian_baltics_pdf_available        | 1           |    1     | boolean   | sim      |
 | nexans_technical_guide_pdf_available  | 1           |    1     | boolean   | sim      |
-| flat_fem_vs_analytical_reactance      | 0.309456    |    1     | %         | sim      |
-| trefoil_fem_vs_analytical_reactance   | 0.196103    |    1     | %         | sim      |
+| flat_fem_vs_analytical_reactance      | 0.0811421   |    1     | %         | sim      |
+| trefoil_fem_vs_analytical_reactance   | 0.0316616   |    1     | %         | sim      |
 
 Todos os criterios acima devem resultar em `sim`. A reproducao do caso
 equilibrado direto pela matriz completa confirma a consistencia entre as
@@ -330,10 +377,10 @@ acoplamentos ficam praticamente uniformes.
 Com a carga puramente capacitiva, a corrente adiantada interage com a
 reatancia indutiva serie dos cabos e produz elevacao de tensao no
 recebimento. Como a formacao plana possui `X1` maior, sua elevacao e um pouco
-maior: 13.012600 V contra 11.673878 V.
+maior: 13.040142 V contra 11.690800 V.
 Ainda assim, a diferenca absoluta entre as formacoes e de apenas
-1.338721 V em 150 m, equivalente a
-0.003824919% da tensao de 35 kV.
+1.349342 V em 150 m, equivalente a
+0.003855263% da tensao de 35 kV.
 
 Assim, **nao e imperativa a instalacao em trifolio para o comprimento de
 150 m quando o criterio analisado e a variacao de tensao**. A formacao plana
@@ -379,6 +426,9 @@ blindagens.
 - Validacao analitica: `outputs/data/getdp_reactance_analytical_validation.csv`.
 - Comparacao com catalogos: `outputs/data/getdp_reactance_catalogue_comparison.csv`.
 - Campo externo equilibrado: `outputs/data/getdp_balanced_external_field_profile.csv`.
+- Perfil FEM da tensao blindagem-terra: `outputs/data/getdp_screen_voltage_profile.csv`.
+- Perfil ATP da tensao blindagem-terra: `outputs/data/atp_screen_voltage_profile.csv`.
+- Comparacao ATP versus FEM: `outputs/data/fem_atp_single_point_comparison.csv`.
 - Validacoes: `outputs/data/getdp_formation_comparison_validation.csv`.
 
 Execute tudo novamente com:

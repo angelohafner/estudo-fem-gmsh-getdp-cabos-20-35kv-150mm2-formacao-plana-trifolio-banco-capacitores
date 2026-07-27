@@ -1,0 +1,26 @@
+C Trefoil formation cable impedance study - Prysmian Voltalene 20/35 kV Al 150 mm2
+C Three single-core cables generated from config/cable_system.yaml.
+C Resistivities are temperature-corrected at 90.0 degC.
+C Screens are reduced only for the both-ends grounded reference deck.
+CABLE PARAMETERS
+C       <BUS1><BUS2> pairs for phase cores and metallic screens
+BRANCH  CA1   CA2   CB1   CB2   CC1   CC2   SA1   SA2   SB1   SB2   SC1   SC2
+$ERASE
+C ITPISYST<NPC>IEARTKMODEIZFLAIYFLA<NPP>NGRNDIDATA<IYG>
+    2   -1    3         1    0              3    0    0
+C Number of conductors per single-core coaxial cable: core + metallic screen
+    2    2    2
+C Boundary radii: R1 core inner, R2 core outer, R3 screen inner, R4 screen outer, R5 jacket outer
+0.00000E+07.00000E-31.65500E-21.66076E-21.95000E-2
+C Physical data: rho_core, mu_core, mu_ins1, eps_ins1, rho_screen, mu_screen, mu_ins2, eps_ins2
+4.06570E-81.00000E+01.00000E+02.30000E+02.19840E-81.00000E+01.00000E+03.50000E+0
+0.00000E+07.00000E-31.65500E-21.66076E-21.95000E-2
+4.06570E-81.00000E+01.00000E+02.30000E+02.19840E-81.00000E+01.00000E+03.50000E+0
+0.00000E+07.00000E-31.65500E-21.66076E-21.95000E-2
+4.06570E-81.00000E+01.00000E+02.30000E+02.19840E-81.00000E+01.00000E+03.50000E+0
+C Trefoil formation: vertical depth followed by horizontal coordinate for A, B, C.
+C -VERT--><-HORIZ--><--VERT--><-HORIZ--><--VERT--><-HORIZ-->
+1.01155E+00.00000E+01.01155E+04.00000E-29.76906E-12.00000E-2
+C ----ROE-----><------FREQ--->IDEC>IPNT><-DIST-><-IPUNCH->
+         100.0            60.0               1.0         2
+$PUNCH

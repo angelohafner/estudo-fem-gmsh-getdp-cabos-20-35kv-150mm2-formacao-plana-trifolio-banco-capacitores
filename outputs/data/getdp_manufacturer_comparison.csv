@@ -6,5 +6,5 @@ diameter_over_insulation,mm,33.1,33.1,7,Exact geometric input
 overall_diameter,mm,39.0,39.0,7,Exact geometric input
 copper_screen_area,mm2,6,6,3,Equivalent annulus with conductivity scaling
 maximum_dc_resistance_20c,ohm/km,0.206,0.206,7,Electrical calibration target
-calculated_flat_R1_ac_20c,ohm/km,not listed,0.210029097,7,Gmsh/GetDP result at 60 Hz
-calculated_trefoil_R1_ac_20c,ohm/km,not listed,0.208647801,7,Gmsh/GetDP result at 60 Hz
+calculated_flat_R1_ac_20c,ohm/km,not listed,0.265023068,7,Gmsh/GetDP result at 60 Hz
+calculated_trefoil_R1_ac_20c,ohm/km,not listed,0.265034886,7,Gmsh/GetDP result at 60 Hz

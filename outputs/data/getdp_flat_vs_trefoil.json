@@ -1,22 +1,22 @@
 {
   "getdp_version": "4.0.0-git-8850e98c",
   "frequency_hz": 60.0,
-  "temperature_deg_c": 20.0,
+  "temperature_deg_c": 90.0,
   "length_m": 150.0,
   "formations": {
     "flat": {
-      "resistance_ohm_per_km": 0.21002909734968553,
-      "reactance_ohm_per_km": 0.1670015343305064,
-      "impedance_magnitude_ohm_per_km": 0.26833138877564616,
-      "nodes": 85483,
-      "triangles": 170848
+      "resistance_ohm_per_km": 0.2650230676061029,
+      "reactance_ohm_per_km": 0.1673840064764395,
+      "impedance_magnitude_ohm_per_km": 0.31345594903822405,
+      "nodes": 149921,
+      "triangles": 299724
     },
     "trefoil": {
-      "resistance_ohm_per_km": 0.20864780086005122,
-      "reactance_ohm_per_km": 0.14982441795290613,
-      "impedance_magnitude_ohm_per_km": 0.2568681782912447,
-      "nodes": 85248,
-      "triangles": 170378
+      "resistance_ohm_per_km": 0.26503488585434093,
+      "reactance_ohm_per_km": 0.15007127493176212,
+      "impedance_magnitude_ohm_per_km": 0.30457327243122967,
+      "nodes": 148582,
+      "triangles": 297046
     }
   }
 }

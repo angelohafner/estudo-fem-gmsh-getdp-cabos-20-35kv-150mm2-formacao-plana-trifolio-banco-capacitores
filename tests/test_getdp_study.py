@@ -112,6 +112,7 @@ def _basis_case(
     }
     return GetdpCasePhasors(
         phase_voltage_gradients_v_per_m=voltages,
+        screen_voltage_gradients_v_per_m={phase: 0.0j for phase in PHASES},
         phase_currents_a=currents,
         screen_currents_a={phase: 0.0j for phase in PHASES},
         conductor_losses_w_per_m=0.0,

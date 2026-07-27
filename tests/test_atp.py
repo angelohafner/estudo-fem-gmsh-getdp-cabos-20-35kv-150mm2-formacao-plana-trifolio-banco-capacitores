@@ -7,8 +7,11 @@ from cable_fem.atp import (
     AtpSettings,
     build_cable_parameters_deck,
     compact_atp_float,
+    conductor_resistivity_ohm_m,
+    copper_resistivity_ohm_m,
     parse_total_impedance_matrix,
     sequence_impedance_matrix,
+    single_point_screen_voltage_gradients,
 )
 from cable_fem.models import load_system_spec
 
@@ -38,6 +41,32 @@ def test_build_cable_parameters_deck_grounds_three_screens() -> None:
     assert "CABLE PARAMETERS" in deck
     assert "    2   -1    3         1    0              3    0    0" in deck
     assert "4.00000E-2" in deck
+
+
+def test_atp_deck_uses_90c_resistivities_for_aluminium_and_copper() -> None:
+    system = load_system_spec(CONFIG_PATH)
+    settings = AtpSettings(
+        earth_resistivity_ohm_m=100.0,
+        burial_depth_m=1.0,
+        insulation_relative_permittivity=2.3,
+        jacket_relative_permittivity=3.5,
+        copper_resistivity_20_ohm_m=1.7241e-8,
+        model_length_m=1.0,
+        screen_grounding="single_end",
+    )
+
+    deck = build_cable_parameters_deck(
+        system,
+        settings,
+        grounded_screens=False,
+        formation="trefoil",
+        temperature_deg_c=90.0,
+    )
+
+    assert "single_end" not in deck
+    assert compact_atp_float(conductor_resistivity_ohm_m(system, 90.0)).strip() in deck
+    assert compact_atp_float(copper_resistivity_ohm_m(settings, 90.0)).strip() in deck
+    assert "Trefoil formation" in deck
 
 
 def test_parse_total_impedance_matrix(tmp_path: Path) -> None:
@@ -77,3 +106,22 @@ def test_sequence_impedance_matrix_positive_sequence_entry() -> None:
 
     assert sequence[1, 1].real == pytest.approx(0.209468)
     assert sequence[1, 1].imag == pytest.approx(0.167429)
+
+
+def test_single_point_screen_voltage_gradients_use_full_6x6_matrix() -> None:
+    full_matrix = np.zeros((6, 6), dtype=np.complex128)
+    full_matrix[3:, :3] = np.asarray(
+        [
+            [1.0 + 0.0j, 2.0 + 0.0j, 3.0 + 0.0j],
+            [0.0 + 1.0j, 0.0 + 2.0j, 0.0 + 3.0j],
+            [1.0 + 1.0j, 0.0 + 0.0j, -1.0 + 0.0j],
+        ],
+        dtype=np.complex128,
+    )
+    phase_currents = np.asarray([1.0 + 0.0j, 2.0 + 0.0j, 3.0 + 0.0j])
+
+    gradients = single_point_screen_voltage_gradients(full_matrix, phase_currents)
+
+    assert gradients == pytest.approx(
+        np.asarray([14.0 + 0.0j, 0.0 + 14.0j, -2.0 + 1.0j])
+    )

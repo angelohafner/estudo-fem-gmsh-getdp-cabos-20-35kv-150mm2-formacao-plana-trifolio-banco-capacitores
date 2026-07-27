@@ -28,6 +28,11 @@ def _pilot_case() -> GetdpCasePhasors:
                 0.005327091098083357,
             ),
         },
+        screen_voltage_gradients_v_per_m={
+            "A": 0.0j,
+            "B": 0.0j,
+            "C": 0.0j,
+        },
         phase_currents_a={
             "A": complex(
                 17.59269627478533,

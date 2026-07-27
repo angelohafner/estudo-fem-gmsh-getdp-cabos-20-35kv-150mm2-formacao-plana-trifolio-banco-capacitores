@@ -18,6 +18,8 @@ from cable_fem.atp import (
     balanced_positive_phase_currents,
     build_cable_parameters_deck,
     calibrated_core_resistivity_ohm_m,
+    conductor_resistivity_ohm_m,
+    copper_resistivity_ohm_m,
     equivalent_screen_outer_radius_m,
     grounded_screen_currents,
     kron_reduce_grounded_screens,
@@ -27,6 +29,7 @@ from cable_fem.atp import (
     phasor_to_dict,
     run_atp_deck,
     sequence_impedance_matrix,
+    single_point_screen_voltage_gradients,
     write_json,
     write_matrix_csv,
     write_sequence_csv,
@@ -34,6 +37,20 @@ from cable_fem.atp import (
 )
 from cable_fem.geometry import cable_centres
 from cable_fem.models import load_system_spec
+from cable_fem.single_point_bonding import (
+    calculate_screen_voltage_profile,
+    screen_voltage_profile_rows,
+)
+
+
+FORMATIONS = ("flat", "trefoil")
+PHASES = ("A", "B", "C")
+FREQUENCY_HZ = 60.0
+TEMPERATURE_C = 90.0
+LENGTH_M = 150.0
+CURRENT_A = 300.0
+POWER_FACTOR = 0.0
+POWER_FACTOR_MODE = "leading"
 
 
 def _write_geometry_plot(output_path: Path, config_path: Path) -> None:
@@ -111,6 +128,53 @@ def _write_screen_currents_csv(
                 )
 
 
+def _write_profile_csv(
+    output_path: Path,
+    rows: list[dict[str, float | str]],
+) -> None:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    headers = [
+        "source",
+        "formation",
+        "screen",
+        "distance_m",
+        "voltage_real_v",
+        "voltage_imag_v",
+        "voltage_magnitude_v",
+        "voltage_angle_deg",
+    ]
+    with output_path.open("w", encoding="utf-8", newline="") as handle:
+        handle.write(",".join(headers) + "\n")
+        for row in rows:
+            handle.write(
+                ",".join(str(row[header]) for header in headers) + "\n"
+            )
+
+
+def _write_open_end_summary_csv(
+    output_path: Path,
+    summaries: list[dict[str, float | str]],
+) -> None:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    headers = [
+        "source",
+        "formation",
+        "screen",
+        "open_end_voltage_v",
+        "length_m",
+        "current_a",
+        "power_factor",
+        "power_factor_mode",
+        "temperature_deg_c",
+    ]
+    with output_path.open("w", encoding="utf-8", newline="") as handle:
+        handle.write(",".join(headers) + "\n")
+        for row in summaries:
+            handle.write(
+                ",".join(str(row[header]) for header in headers) + "\n"
+            )
+
+
 def _write_report(
     output_path: Path,
     config_path: Path,
@@ -156,12 +220,12 @@ Fonte: https://latam.prysmian.com/sites/latam.prysmian.com/files/media/documents
 
 ## Modelo ATP
 
-Foi usada a rotina `CABLE PARAMETERS` do ATP/EMTP. Cada cabo foi modelado como cabo coaxial com dois condutores longitudinais: alma de aluminio e blindagem metalica de cobre. O caso principal usa `NPP = 3`, que reduz as tres blindagens aterradas e deixa uma matriz reduzida de tres fases. Isso representa blindagens solidamente aterradas nas duas extremidades, isto e, gradiente longitudinal de tensao nulo nas blindagens.
+Foi usada a rotina `CABLE PARAMETERS` do ATP/EMTP. Cada cabo foi modelado como cabo coaxial com dois condutores longitudinais: alma de aluminio e blindagem metalica de cobre. O caso de comparacao com o FEM usa a matriz completa 6x6 sem reducao das blindagens; a condicao de blindagem aterrada em apenas uma extremidade e obtida impondo corrente longitudinal nula na blindagem e integrando o gradiente de tensao calculado.
 
 A resistividade efetiva do aluminio foi calibrada para reproduzir a resistencia de catalogo com o diametro compacto informado:
 
-- rho Al efetivo: {calibrated_core_resistivity_ohm_m(system):.6e} ohm.m.
-- rho Cu usado na blindagem: {settings.copper_resistivity_20_ohm_m:.6e} ohm.m.
+- rho Al efetivo a 90 C: {conductor_resistivity_ohm_m(system, TEMPERATURE_C):.6e} ohm.m.
+- rho Cu usado na blindagem a 90 C: {copper_resistivity_ohm_m(settings, TEMPERATURE_C):.6e} ohm.m.
 
 ## Matriz de impedancia de fase
 
@@ -227,65 +291,163 @@ def run_study(config_path: Path, output_root: Path) -> AtpStudyResults:
     figure_output_dir = output_root / "figures"
     report_output_dir = output_root / "reports"
 
-    grounded_deck = build_cable_parameters_deck(
-        system,
-        settings,
-        grounded_screens=True,
-    )
-    full_deck = build_cable_parameters_deck(
-        system,
-        settings,
-        grounded_screens=False,
-    )
+    first_results: AtpStudyResults | None = None
+    profile_rows: list[dict[str, float | str]] = []
+    open_end_summaries: list[dict[str, float | str]] = []
+    generated_by_formation: dict[str, dict[str, str]] = {}
+    single_end_phase_matrices: dict[str, np.ndarray] = {}
+    single_end_sequence_matrices: dict[str, np.ndarray] = {}
 
-    grounded_artifacts = run_atp_deck(
-        grounded_deck,
-        case_name="flat_cables_20_35kv_150al_grounded_screens",
-        output_dir=atp_output_dir,
-    )
-    full_artifacts = run_atp_deck(
-        full_deck,
-        case_name="flat_cables_20_35kv_150al_full_6x6",
-        output_dir=atp_output_dir,
-    )
+    for formation in FORMATIONS:
+        grounded_deck = build_cable_parameters_deck(
+            system,
+            settings,
+            grounded_screens=True,
+            formation=formation,
+            temperature_deg_c=TEMPERATURE_C,
+        )
+        full_deck = build_cable_parameters_deck(
+            system,
+            settings,
+            grounded_screens=False,
+            formation=formation,
+            temperature_deg_c=TEMPERATURE_C,
+        )
 
-    grounded_matrix = parse_total_impedance_matrix(grounded_artifacts.listing_path)
-    full_matrix = parse_total_impedance_matrix(full_artifacts.listing_path)
-    reduced_from_full = kron_reduce_grounded_screens(full_matrix)
-    if not np.allclose(grounded_matrix, reduced_from_full, rtol=5.0e-4, atol=5.0e-9):
-        raise RuntimeError("ATP grounded matrix does not match Kron reduction")
+        case_prefix = f"{formation}_cables_20_35kv_150al_90c"
+        grounded_artifacts = run_atp_deck(
+            grounded_deck,
+            case_name=f"{case_prefix}_grounded_screens",
+            output_dir=atp_output_dir,
+        )
+        full_artifacts = run_atp_deck(
+            full_deck,
+            case_name=f"{case_prefix}_full_6x6",
+            output_dir=atp_output_dir,
+        )
 
-    sequence_matrix = sequence_impedance_matrix(grounded_matrix)
-    positive_screen_currents = grounded_screen_currents(
-        full_matrix,
-        balanced_positive_phase_currents(1.0),
-    )
-    zero_screen_currents = grounded_screen_currents(
-        full_matrix,
-        zero_sequence_phase_currents(1.0),
-    )
+        grounded_matrix = parse_total_impedance_matrix(
+            grounded_artifacts.listing_path
+        )
+        full_matrix = parse_total_impedance_matrix(full_artifacts.listing_path)
+        reduced_from_full = kron_reduce_grounded_screens(full_matrix)
+        if not np.allclose(
+            grounded_matrix,
+            reduced_from_full,
+            rtol=5.0e-4,
+            atol=5.0e-9,
+        ):
+            raise RuntimeError(
+                f"ATP grounded matrix does not match Kron reduction for {formation}"
+            )
 
-    results = AtpStudyResults(
-        grounded_phase_matrix_ohm_per_m=grounded_matrix,
-        full_conductor_matrix_ohm_per_m=full_matrix,
-        sequence_matrix_ohm_per_m=sequence_matrix,
-        screen_currents_for_positive_sequence_a=positive_screen_currents,
-        screen_currents_for_zero_sequence_a=zero_screen_currents,
-    )
+        single_end_matrix = full_matrix[:3, :3]
+        single_end_phase_matrices[formation] = single_end_matrix
+        single_end_sequence_matrices[formation] = sequence_impedance_matrix(
+            single_end_matrix
+        )
+        sequence_matrix = sequence_impedance_matrix(grounded_matrix)
+        positive_screen_currents = grounded_screen_currents(
+            full_matrix,
+            balanced_positive_phase_currents(1.0),
+        )
+        zero_screen_currents = grounded_screen_currents(
+            full_matrix,
+            zero_sequence_phase_currents(1.0),
+        )
+        screen_gradients = single_point_screen_voltage_gradients(
+            full_matrix,
+            balanced_positive_phase_currents(1.0),
+        )
+        profile = calculate_screen_voltage_profile(
+            {
+                phase: complex(screen_gradients[index])
+                for index, phase in enumerate(PHASES)
+            },
+            length_m=LENGTH_M,
+            current_a=CURRENT_A,
+            power_factor=POWER_FACTOR,
+            power_factor_mode=POWER_FACTOR_MODE,
+        )
+        profile_rows.extend(
+            screen_voltage_profile_rows(
+                profile,
+                formation=formation,
+                source="ATP",
+            )
+        )
+        for phase, voltage in profile.open_end_magnitudes_v.items():
+            open_end_summaries.append(
+                {
+                    "source": "ATP",
+                    "formation": formation,
+                    "screen": phase,
+                    "open_end_voltage_v": voltage,
+                    "length_m": LENGTH_M,
+                    "current_a": CURRENT_A,
+                    "power_factor": POWER_FACTOR,
+                    "power_factor_mode": POWER_FACTOR_MODE,
+                    "temperature_deg_c": TEMPERATURE_C,
+                }
+            )
+
+        results = AtpStudyResults(
+            grounded_phase_matrix_ohm_per_m=grounded_matrix,
+            full_conductor_matrix_ohm_per_m=full_matrix,
+            sequence_matrix_ohm_per_m=sequence_matrix,
+            screen_currents_for_positive_sequence_a=positive_screen_currents,
+            screen_currents_for_zero_sequence_a=zero_screen_currents,
+        )
+        if first_results is None:
+            first_results = results
+
+        generated_by_formation[formation] = {
+            "grounded_deck": str(grounded_artifacts.deck_path),
+            "grounded_listing": str(grounded_artifacts.listing_path),
+            "full_deck": str(full_artifacts.deck_path),
+            "full_listing": str(full_artifacts.listing_path),
+        }
+
+    if first_results is None:
+        raise RuntimeError("ATP study produced no results")
+
+    results = first_results
 
     matrix_csv = data_output_dir / "phase_impedance_matrix_grounded_screens.csv"
     sequence_csv = data_output_dir / "sequence_impedance_matrix_grounded_screens.csv"
+    single_end_matrix_csv = data_output_dir / "atp_phase_impedance_matrix_single_end.csv"
+    single_end_sequence_csv = data_output_dir / "atp_sequence_impedance_matrix_single_end.csv"
+    screen_profile_csv = data_output_dir / "atp_screen_voltage_profile.csv"
+    open_end_summary_csv = data_output_dir / "atp_single_point_open_end_summary.csv"
     screen_currents_csv = data_output_dir / "screen_currents_grounded_screens.csv"
     json_path = data_output_dir / "study_results.json"
     geometry_png = figure_output_dir / "flat_formation_geometry.png"
     report_path = report_output_dir / "flat_cable_impedance_report.md"
 
-    write_matrix_csv(matrix_csv, grounded_matrix, ["A", "B", "C"])
-    write_sequence_csv(sequence_csv, sequence_matrix)
+    write_matrix_csv(matrix_csv, results.grounded_phase_matrix_ohm_per_m, ["A", "B", "C"])
+    write_sequence_csv(sequence_csv, results.sequence_matrix_ohm_per_m)
+    for formation in FORMATIONS:
+        write_matrix_csv(
+            data_output_dir / f"atp_phase_impedance_matrix_single_end_{formation}.csv",
+            single_end_phase_matrices[formation],
+            ["A", "B", "C"],
+        )
+        write_sequence_csv(
+            data_output_dir / f"atp_sequence_impedance_matrix_single_end_{formation}.csv",
+            single_end_sequence_matrices[formation],
+        )
+    write_matrix_csv(
+        single_end_matrix_csv,
+        single_end_phase_matrices["flat"],
+        ["A", "B", "C"],
+    )
+    write_sequence_csv(single_end_sequence_csv, single_end_sequence_matrices["flat"])
+    _write_profile_csv(screen_profile_csv, profile_rows)
+    _write_open_end_summary_csv(open_end_summary_csv, open_end_summaries)
     _write_screen_currents_csv(
         screen_currents_csv,
-        positive_screen_currents,
-        zero_screen_currents,
+        results.screen_currents_for_positive_sequence_a,
+        results.screen_currents_for_zero_sequence_a,
     )
     _write_geometry_plot(geometry_png, config_path)
 
@@ -304,6 +466,7 @@ def run_study(config_path: Path, output_root: Path) -> AtpStudyResults:
         },
         "assumptions": {
             "frequency_hz": system.frequency_hz,
+            "temperature_deg_c": TEMPERATURE_C,
             "earth_resistivity_ohm_m": settings.earth_resistivity_ohm_m,
             "burial_depth_m": settings.burial_depth_m,
             "cable_clearance_mm": system.cable_clearance_m * 1000.0,
@@ -318,6 +481,8 @@ def run_study(config_path: Path, output_root: Path) -> AtpStudyResults:
         "z_sequence_ohm_per_km": matrix_to_serializable(
             results.sequence_matrix_ohm_per_km
         ),
+        "single_end_open_end_screen_voltage_v": open_end_summaries,
+        "generated_by_formation": generated_by_formation,
         "z1_ohm_per_km": phasor_to_dict(results.z1_ohm_per_km),
         "z0_ohm_per_km": phasor_to_dict(results.z0_ohm_per_km),
         "screen_currents_positive_sequence_1a": [
@@ -330,11 +495,14 @@ def run_study(config_path: Path, output_root: Path) -> AtpStudyResults:
     write_json(json_path, payload)
 
     generated_files = {
-        "grounded_deck": str(grounded_artifacts.deck_path),
-        "grounded_listing": str(grounded_artifacts.listing_path),
-        "full_deck": str(full_artifacts.deck_path),
+        "grounded_deck": generated_by_formation["flat"]["grounded_deck"],
+        "grounded_listing": generated_by_formation["flat"]["grounded_listing"],
+        "full_deck": generated_by_formation["flat"]["full_deck"],
         "matrix_csv": str(matrix_csv),
         "sequence_csv": str(sequence_csv),
+        "single_end_matrix_csv": str(single_end_matrix_csv),
+        "screen_profile_csv": str(screen_profile_csv),
+        "open_end_summary_csv": str(open_end_summary_csv),
         "screen_currents_csv": str(screen_currents_csv),
         "json": str(json_path),
         "geometry_png": str(geometry_png),

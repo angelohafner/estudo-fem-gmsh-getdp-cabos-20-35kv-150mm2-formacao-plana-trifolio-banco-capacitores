@@ -1,0 +1,244 @@
+   ---   27   cards of disk file read into card cache cells  1   onward.
+ Comment card is ignored.      |C   LBUS  LBRNCH   LDATA   LEXCT   LYMAT  LSWTCH
+ 1st card (Lists  1-10).       |    6000   10000  192000     900  420000    120
+ Limit CIDEAL cards =   200    |CARDS        200 { Limit of CIDEAL will be 2 mor
+ Comment card is ignored.      |C LSMOUT  LSIZ12  LSIZ13  LBSTAC  LCTACS  LIMASS
+ 2nd card (Lists 11-20).       |     720    2000   72800     510   90000     80
+ Comment card is ignored.      |C    LFD   LHIST  LSIZ23   NCOMP  LSPCUM  LSIZ26
+ 3rd card (Lists 21-30).       |    3000   15000  192000     120   60000  16000
+ 4th card (Lists 31-32).       |     400     100     { Optional card for Lists
+ Comment card is ignored.      |C  LWORK  LMARTI
+ Supplemental offsets.         |  340000     742
+Alternative Transients Program (ATP),  GNU Linux or DOS.  All rights reserved by Can/Am user group of Portland, Oregon, USA.
+ Date (dd-mth-yy) and time of day (hh.mm.ss) = 27-Jul-26  12:00:36   Name of disk plot file is  TP\CodexRuns\cbl_102007600\case.pl4
+Consult the 860-page ATP Rule Book of the Can/Am EMTP User Group in Portland,  Oregon, USA.  Source code date is 16 September 2005.
+Total size of LABCOM tables = 10223690 INTEGER words.  31 VARDIM  List Sizes follow:  6002  10K  192K  900  420K  1200  15K
+  120K  10K  20K  720  2K  72800  510  90K  800  90  254  120K  100K  3K  15K  192K  120  60K  160K  600  210K  300  60  400
+--------------------------------------------------+--------------------------------------------------------------------------------
+Descriptive interpretation of input data cards.   |  Input data card images are shown below, all 80 columns, character by character
+                                                  0         1         2         3         4         5         6         7         8
+                                                  012345678901234567890123456789012345678901234567890123456789012345678901234567890
+--------------------------------------------------+--------------------------------------------------------------------------------
+Comment card.   NUMDCD = 1.                       |C data:C:\ATP\ATP\CODEXRUNS\CBL_102007600\CASE.DAT
+Comment card.   NUMDCD = 2.                       |C Trefoil formation cable impedance study - Prysmian Voltalene 20/35 kV Al 150 m
+Comment card.   NUMDCD = 3.                       |C Three single-core cables generated from config/cable_system.yaml.
+Comment card.   NUMDCD = 4.                       |C Resistivities are temperature-corrected at 90.0 degC.
+Comment card.   NUMDCD = 5.                       |C Screens are reduced only for the both-ends grounded reference deck.
+Prof. Akihiro Ametani`s 1994 code.   Order = 45   |CABLE PARAMETERS
+Comment card.   NUMDCD = 7.                       |C       <BUS1><BUS2> pairs for phase cores and metallic screens
+Pairs of A6 terminal node names for each phase.   |BRANCH  CA1   CA2   CB1   CB2   CC1   CC2   SA1   SA2   SB1   SB2   SC1   SC2
+Erase all of  0   cards in the punch buffer.      |$ERASE
+Comment card.   NUMDCD = 10.                      |C ITPISYST<NPC>IEARTKMODEIZFLAIYFLA<NPP>NGRNDIDATA<IYG>
+Misc.   2  -1   3   0   1   0   0   0   0   0   0 |    2   -1    3         1    0              0    0    0
+Comment card.   NUMDCD = 12.                      |C Number of conductors per single-core coaxial cable: core + metallic screen
+Cable conductor numbers.  2 2 2                   |    2    2    2
+Comment card.   NUMDCD = 14.                      |C Boundary radii: R1 core inner, R2 core outer, R3 screen inner, R4 screen outer
+Radii.    .00   .01   .02   .02   .02             |0.00000E+07.00000E-31.65500E-21.66076E-21.95000E-2
+Comment card.   NUMDCD = 16.                      |C Physical data: rho_core, mu_core, mu_ins1, eps_ins1, rho_screen, mu_screen, mu
+Physical constants for conductors & insulators.   |4.06570E-81.00000E+01.00000E+02.30000E+02.19840E-81.00000E+01.00000E+03.50000E+0
+Radii.    .00   .01   .02   .02   .02             |0.00000E+07.00000E-31.65500E-21.66076E-21.95000E-2
+Physical constants for conductors & insulators.   |4.06570E-81.00000E+01.00000E+02.30000E+02.19840E-81.00000E+01.00000E+03.50000E+0
+Radii.    .00   .01   .02   .02   .02             |0.00000E+07.00000E-31.65500E-21.66076E-21.95000E-2
+Physical constants for conductors & insulators.   |4.06570E-81.00000E+01.00000E+02.30000E+02.19840E-81.00000E+01.00000E+03.50000E+0
+Comment card.   NUMDCD = 22.                      |C Trefoil formation: vertical depth followed by horizontal coordinate for A, B,
+Comment card.   NUMDCD = 23.                      |C -VERT--><-HORIZ--><--VERT--><-HORIZ--><--VERT--><-HORIZ-->
+(Y,X)  1.012E+00  0.000E+00  1.012E+00  4.000E-02 |1.01155E+00.00000E+01.01155E+04.00000E-29.76906E-12.00000E-2
+Comment card.   NUMDCD = 25.                      |C ----ROE-----><------FREQ--->IDEC>IPNT><-DIST-><-IPUNCH->
+Frequency card 1.000E+02 6.000E+01  0  1 1.00E+00 |         100.0            60.0               1.0         2
+         3 -phase SC cable with 6  conductors.  0  grounded.  Total # of conductors = 6
+           Under-ground cable
+           Cable constants
+           Phase 1  Boundary radii ;
+            1  0.00000E+00  2  7.00000E-03  3  1.65500E-02  4  1.66076E-02  5  1.95000E-02
+                   Resistivity(ohm-m): Core 4.06570000E-08, Sheath 2.19840000E-08, Armor 1.00000000E-08
+                   Relative permeability;  1.00000000E+00, 1.00000000E+00, 1.00000000E+00
+                   Insulator:  1; (Relative) Permeability  1.0   Permittivity  2.30   Velocity(m/s) 1.97677E+08
+                   Insulator:  2; (Relative) Permeability  1.0   Permittivity  3.50   Velocity(m/s) 1.60246E+08
+                   DC resistance(ohm/m),      2.64113E-04          3.66396E-03
+           Phase 2  Boundary radii ;
+            1  0.00000E+00  2  7.00000E-03  3  1.65500E-02  4  1.66076E-02  5  1.95000E-02
+                   Resistivity(ohm-m): Core 4.06570000E-08, Sheath 2.19840000E-08, Armor 1.00000000E-08
+                   Relative permeability;  1.00000000E+00, 1.00000000E+00, 1.00000000E+00
+                   Insulator:  1; (Relative) Permeability  1.0   Permittivity  2.30   Velocity(m/s) 1.97677E+08
+                   Insulator:  2; (Relative) Permeability  1.0   Permittivity  3.50   Velocity(m/s) 1.60246E+08
+                   DC resistance(ohm/m),      2.64113E-04          3.66396E-03
+           Phase 3  Boundary radii ;
+            1  0.00000E+00  2  7.00000E-03  3  1.65500E-02  4  1.66076E-02  5  1.95000E-02
+                   Resistivity(ohm-m): Core 4.06570000E-08, Sheath 2.19840000E-08, Armor 1.00000000E-08
+                   Relative permeability;  1.00000000E+00, 1.00000000E+00, 1.00000000E+00
+                   Insulator:  1; (Relative) Permeability  1.0   Permittivity  2.30   Velocity(m/s) 1.97677E+08
+                   Insulator:  2; (Relative) Permeability  1.0   Permittivity  3.50   Velocity(m/s) 1.60246E+08
+                   DC resistance(ohm/m),      2.64113E-04          3.66396E-03
+           Distance from Earth surface ;      1   1.0115    2   1.0115    3    .9769
+           Distance between phases     :          .0000         .0400         .0200
+           Earth ; resistivity 1.00000000E+02
+       Punched cards:  1) pi-circuit (IPUNCH=1) or distributed line (IPUNCH=2);
+          IPUNCH = 2      Total length = 1.00000000E+00
+           Frequency 6.00000000E+01  Hz
+           Eigenvector rotation has been made.
+
+            Total impedance [Zc], in ohm/m
+  3.23654E-04  5.90647E-05  5.90673E-05  5.90801E-05  5.90647E-05  5.90673E-05
+  9.01683E-04  7.51486E-04  7.51478E-04  8.17867E-04  7.51486E-04  7.51478E-04  Core 1
+
+  5.90647E-05  3.23654E-04  5.90673E-05  5.90647E-05  5.90801E-05  5.90673E-05
+  7.51486E-04  9.01683E-04  7.51478E-04  7.51486E-04  8.17867E-04  7.51478E-04  Core 2
+
+  5.90673E-05  5.90673E-05  3.23659E-04  5.90673E-05  5.90673E-05  5.90852E-05
+  7.51478E-04  7.51478E-04  9.01678E-04  7.51478E-04  7.51478E-04  8.17861E-04  Core 3
+
+  5.90801E-05  5.90647E-05  5.90673E-05  3.72290E-03  5.90647E-05  5.90673E-05
+  8.17867E-04  7.51486E-04  7.51478E-04  8.17885E-04  7.51486E-04  7.51478E-04  Sheath 1
+
+  5.90647E-05  5.90801E-05  5.90673E-05  5.90647E-05  3.72290E-03  5.90673E-05
+  7.51486E-04  8.17867E-04  7.51478E-04  7.51486E-04  8.17885E-04  7.51478E-04  Sheath 2
+
+  5.90673E-05  5.90673E-05  5.90852E-05  5.90673E-05  5.90673E-05  3.72290E-03
+  7.51478E-04  7.51478E-04  8.17861E-04  7.51478E-04  7.51478E-04  8.17880E-04  Sheath 3
+
+            Total admittance [Yc], in mho/m
+  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00
+  5.60594E-08  0.00000E+00  0.00000E+00 -5.60594E-08  0.00000E+00  0.00000E+00  Core 1
+
+  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00
+  0.00000E+00  5.60594E-08  0.00000E+00  0.00000E+00 -5.60594E-08  0.00000E+00  Core 2
+
+  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00
+  0.00000E+00  0.00000E+00  5.60594E-08  0.00000E+00  0.00000E+00 -5.60594E-08  Core 3
+
+  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00
+ -5.60594E-08  0.00000E+00  0.00000E+00  5.13260E-07  0.00000E+00  0.00000E+00  Sheath 1
+
+  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00
+  0.00000E+00 -5.60594E-08  0.00000E+00  0.00000E+00  5.13260E-07  0.00000E+00  Sheath 2
+
+  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00  0.00000E+00
+  0.00000E+00  0.00000E+00 -5.60594E-08  0.00000E+00  0.00000E+00  5.13260E-07  Sheath 3
+
+ Characteristic impedance matrix  [Zc]  in phase variables,  in [ohm]:
+  113.1919  45.63807  45.63745  23.54171   15.8143  15.81415
+  -41.9687  -2.68948  -2.68985  1.390487  4.507919   4.50777
+
+  45.63807  113.1919  45.63745   15.8143  23.54171  15.81415
+  -2.68948  -41.9687  -2.68985  4.507919  1.390487   4.50777
+
+  45.63745  45.63745  113.1917  15.81415  15.81415  23.54165
+  -2.68985  -2.68985  -41.9688   4.50777   4.50777  1.390381
+
+  23.54171   15.8143  15.81415  69.54039  8.449964    8.4499
+  1.390487  4.507919   4.50777  -55.0595  4.485084  4.484995
+
+   15.8143  23.54171  15.81415  8.449964  69.54039    8.4499
+  4.507919  1.390487   4.50777  4.485084  -55.0595  4.484995
+
+  15.81415  15.81415  23.54165    8.4499    8.4499  69.54037
+   4.50777   4.50777  1.390381  4.484995  4.484995  -55.0596
+
+Modal transformation matrices follow.   These are complex, with the real part displayed above the imaginary part.
+The current transformation matrix [Ti] follows.  The transpose of this is the inverse of the voltage transformation matrix.
+By definition, [Ti] gives the mapping from modal to phase variables: i-phase = [Ti] * i-mode
+  -.029688  .0366292  -.054944  .3470758  -.333054  .4995812
+  .0155774  -.447E-3  .6706E-3  .0129771  -.505E-3  .7593E-3
+
+  -.029688  .0366292  .0549439  .3470758  -.333054  -.499581
+  .0155774  -.447E-3  -.671E-3  .0129771  -.505E-3  -.759E-3
+
+  -.029687  -.073259  -.11E-15  .3470739  .6661107  -.28E-15
+  .0155774  .8941E-3  .352E-16  .0129757  .0010134  .298E-16
+
+  .3472986  -.333054  .4995818  -.082493  -.002595  .0038924
+  -.003702  -.263E-5  .5225E-5  -.151806  .0046034  -.006904
+
+  .3472986  -.333054  -.499582  -.082493  -.002595  -.003892
+  -.003702  -.263E-5  -.522E-5  -.151806  .0046034  .0069043
+
+  .3472967  .6661114  -.77E-17  -.082493  .0051899  -.16E-16
+  -.003703   .782E-5  .318E-17  -.151805  -.009207  -.26E-17
+
+ Voltage transformation matrix [Tv].  This gives the mapping from modal to phase variables: v-phase = [Tv] * v-mode
+  .2375148  .0038956  -.007791  .9999432  -.499997       1.0
+  .4370816  -.006911  .0138202  -.010659  -.395E-5  .1046E-4
+
+  .2375148  .0038956  .0077913  .9999432  -.499997       -1.
+  .4370816  -.006911   -.01382  -.010659  -.395E-5  -.105E-4
+
+  .2375152  -.007791  -.84E-17  .9999377       1.0  .418E-15
+  .4370783  .0138218  -.17E-18  -.010663  .1174E-4  .401E-15
+
+  .9993017  -.499997  .9999988  .0854766   -.05499  .1099798
+  .0373636  -.759E-3  .0015199   -.04485  .6714E-3  -.001342
+
+  .9993017  -.499997  -.999999  .0854766   -.05499   -.10998
+  .0373636  -.759E-3   -.00152   -.04485  .6714E-3  .0013423
+
+  .9992965  .9999988  .361E-18  .0854759  .1099798  -.28E-14
+  .0373595  .0015214  -.47E-17  -.044851  -.001342   .14E-14
+
+             Modal components
+  Mode  Attenuation  Velocity      Impedance (Ohm/m)          Admittance (S/m)    Charact. imp. (Ohm)     Charact. Admit. (S)
+  No.       (db/km) (m/mic.s)       Real      Imag.          Real        Imag.       Real      Imag.          Real        Imag.
+    1  2.10076E-01      9.55  1.32737E-03  6.76544E-04  0.00000E+00  1.43849E-06     27.441   -16.813  2.64952E-02  1.62339E-02
+    2  2.64512E-01     12.20  2.44052E-03  3.56860E-05  0.00000E+00  7.71186E-07     40.070   -39.489  1.26605E-02  1.24768E-02
+    3  2.64512E-01     12.20  1.83038E-03  2.67618E-05  0.00000E+00  1.02825E-06     30.053   -29.616  1.68808E-02  1.66358E-02
+    4  2.85853E-02     37.07  4.53171E-04  6.26837E-04  0.00000E+00  1.47704E-07     68.850   -22.281  1.31474E-02  4.25473E-03
+    5  1.70350E-02    111.72  1.76706E-04  1.00663E-04  0.00000E+00  7.49035E-08     45.050   -26.183  1.65926E-02  9.64382E-03
+    6  1.70352E-02    111.72  1.32529E-04  7.54938E-05  0.00000E+00  9.98717E-08     33.787   -19.638  2.21235E-02  1.28587E-02
+Request for flushing of punch buffer.             |$PUNCH
+
+A listing of 80-column card images now being flushed from punch buffer follows.
+===============================================================================
+1234567890123456789012345678901234567890123456789012345678901234567890123456789
+===============================================================================
+C  <++++++>  Cards punched by support routine on  27-Jul-26  12:00:36  <++++++>
+C CABLE PARAMETERS
+C C       <BUS1><BUS2> pairs for phase cores and metallic screens
+C BRANCH  CA1   CA2   CB1   CB2   CC1   CC2   SA1   SA2   SB1   SB2   SC1   SC2
+C $ERASE
+C C ITPISYST<NPC>IEARTKMODEIZFLAIYFLA<NPP>NGRNDIDATA<IYG>
+C     2   -1    3         1    0              0    0    0
+C C Number of conductors per single-core coaxial cable: core + metallic screen
+C     2    2    2
+C C Boundary radii: R1 core inner, R2 core outer, R3 screen inner, R4 screen out
+C 0.00000E+07.00000E-31.65500E-21.66076E-21.95000E-2
+C C Physical data: rho_core, mu_core, mu_ins1, eps_ins1, rho_screen, mu_screen,
+C 4.06570E-81.00000E+01.00000E+02.30000E+02.19840E-81.00000E+01.00000E+03.50000E
+C 0.00000E+07.00000E-31.65500E-21.66076E-21.95000E-2
+C 4.06570E-81.00000E+01.00000E+02.30000E+02.19840E-81.00000E+01.00000E+03.50000E
+C 0.00000E+07.00000E-31.65500E-21.66076E-21.95000E-2
+C 4.06570E-81.00000E+01.00000E+02.30000E+02.19840E-81.00000E+01.00000E+03.50000E
+C C Trefoil formation: vertical depth followed by horizontal coordinate for A, B
+C C -VERT--><-HORIZ--><--VERT--><-HORIZ--><--VERT--><-HORIZ-->
+C 1.01155E+00.00000E+01.01155E+04.00000E-29.76906E-12.00000E-2
+C C ----ROE-----><------FREQ--->IDEC>IPNT><-DIST-><-IPUNCH->
+C          100.0            60.0               1.0         2
+$VINTAGE, 1
+C   Branch cards for constant-parameter distributed:
+-1CA1   CA2                1.32737E-03 2.16867E+01 9.55047E+06-1.00000E+00 1  6
+-2CB1   CB2                2.44052E-03 6.80251E+00 1.21997E+07-1.00000E+00 1  6
+-3CC1   CC2                1.83038E-03 5.10162E+00 1.21997E+07-1.00000E+00 1  6
+-4SA1   SA2                4.53171E-04 6.51450E+01 3.70711E+07-1.00000E+00 1  6
+-5SB1   SB2                1.76706E-04 3.66593E+01 1.11722E+08-1.00000E+00 1  6
+-6SC1   SC2                1.32529E-04 2.74938E+01 1.11723E+08-1.00000E+00 1  6
+  -.02968757   .03662919  -.05494389   .34707576  -.33305353   .49958119
+   .01557740  -.00044721   .00067060   .01297706  -.00050543   .00075934
+  -.02968757   .03662919   .05494389   .34707576  -.33305353  -.49958119
+   .01557740  -.00044721  -.00067060   .01297706  -.00050543  -.00075934
+  -.02968735  -.07325878   .00000000   .34707394   .66611066   .00000000
+   .01557743   .00089415   .00000000   .01297565   .00101342   .00000000
+   .34729855  -.33305391   .49958177  -.08249323  -.00259491   .00389241
+  -.00370202  -.00000263   .00000522  -.15180643   .00460343  -.00690434
+   .34729855  -.33305391  -.49958177  -.08249323  -.00259491  -.00389241
+  -.00370202  -.00000263  -.00000522  -.15180643   .00460343   .00690434
+   .34729666   .66611143   .00000000  -.08249337   .00518989   .00000000
+  -.00370333   .00000782   .00000000  -.15180529  -.00920688   .00000000
+$VINTAGE, -1,
+=========<  End of LUNIT7 punched cards as flushed by  $PUNCH  request  >=======
+
+Input data exhausted!   CIMAGE  will pass back innocuous blank card.
+Input card pointer  NUMDCD = 0.   Exit  "CIMAGE"  with blank card image.
+Blank card terminating frequency cards.           |BLANK card build by CIMAGE because no more input exists.
+Input data exhausted!   CIMAGE  will pass back innocuous blank card.
+Input card pointer  NUMDCD = 0.   Exit  "CIMAGE"  with blank card image.
+Blank card ends stacked subcases of cable data.   |BLANK card build by CIMAGE because no more input exists.
+Timing figures characterizing central processor (CP) solution speed.  ----------------------------   CP sec  Wait sec  Real sec
+                                                                                          Totals      0.000     0.000     0.000

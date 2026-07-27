@@ -2,8 +2,10 @@
 // and three equivalent metallic screens.
 //
 // Phasor convention: exp(j omega t), RMS values.
-// The phase currents are imposed. Screen longitudinal voltage gradients are
-// zero, representing solid bonding at both ends.
+// The phase currents are imposed. By default, screen longitudinal voltage
+// gradients are zero, representing solid bonding at both ends. When
+// ScreenOpenMode is enabled, screen currents are imposed as zero so the
+// longitudinal screen voltage gradients can represent single-end bonding.
 
 DefineConstant[
   Freq = {60.0, Name "Study/Frequency [Hz]"},
@@ -12,6 +14,8 @@ DefineConstant[
     Name "Study/Floating Y circuit mode"},
   VoltageSourceMode = {0, Choices{0, 1},
     Name "Study/Floating Y voltage-source mode"},
+  ScreenOpenMode = {0, Choices{0, 1},
+    Name "Study/Open screens for single-end bonding"},
   CableLength = {150.0, Min 1.0,
     Name "Study/Cable length [m]"},
   VAReal = {1.0, Name "Study/Source voltage A real [V RMS]"},
@@ -112,14 +116,21 @@ Constraint {
         { Region ConductorB; Value Complex[IBReal, IBImag]; }
         { Region ConductorC; Value Complex[ICReal, ICImag]; }
       EndIf
+      If(ScreenOpenMode)
+        { Region ScreenA; Value 0.0; }
+        { Region ScreenB; Value 0.0; }
+        { Region ScreenC; Value 0.0; }
+      EndIf
     }
   }
 
   { Name Voltage_2D;
     Case {
-      { Region ScreenA; Value 0.0; }
-      { Region ScreenB; Value 0.0; }
-      { Region ScreenC; Value 0.0; }
+      If(!ScreenOpenMode)
+        { Region ScreenA; Value 0.0; }
+        { Region ScreenB; Value 0.0; }
+        { Region ScreenC; Value 0.0; }
+      EndIf
     }
   }
 
@@ -342,6 +353,12 @@ PostOperation {
         File StrCat[outputPath, "voltage_B.txt"]];
       Print[voltageGradient, OnRegion ConductorC, Format Table,
         File StrCat[outputPath, "voltage_C.txt"]];
+      Print[voltageGradient, OnRegion ScreenA, Format Table,
+        File StrCat[outputPath, "voltage_screen_A.txt"]];
+      Print[voltageGradient, OnRegion ScreenB, Format Table,
+        File StrCat[outputPath, "voltage_screen_B.txt"]];
+      Print[voltageGradient, OnRegion ScreenC, Format Table,
+        File StrCat[outputPath, "voltage_screen_C.txt"]];
 
       Print[current, OnRegion ConductorA, Format Table,
         File StrCat[outputPath, "current_A.txt"]];
@@ -381,6 +398,12 @@ PostOperation {
         File StrCat[outputPath, "voltage_B.txt"]];
       Print[voltageGradient, OnRegion ConductorC, Format Table,
         File StrCat[outputPath, "voltage_C.txt"]];
+      Print[voltageGradient, OnRegion ScreenA, Format Table,
+        File StrCat[outputPath, "voltage_screen_A.txt"]];
+      Print[voltageGradient, OnRegion ScreenB, Format Table,
+        File StrCat[outputPath, "voltage_screen_B.txt"]];
+      Print[voltageGradient, OnRegion ScreenC, Format Table,
+        File StrCat[outputPath, "voltage_screen_C.txt"]];
 
       Print[current, OnRegion ConductorA, Format Table,
         File StrCat[outputPath, "current_A.txt"]];

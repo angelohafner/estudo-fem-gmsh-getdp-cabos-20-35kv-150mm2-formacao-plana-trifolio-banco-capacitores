@@ -37,11 +37,17 @@ from cable_fem.analytical_validation import (  # noqa: E402
     nexans_inductance_mh_per_km,
     reactance_ohm_per_km,
 )
+from cable_fem.getdp_study import read_getdp_case  # noqa: E402
+from cable_fem.single_point_bonding import (  # noqa: E402
+    calculate_screen_voltage_profile,
+    screen_voltage_profile_rows,
+)
 
 
 DATA_DIR = ROOT / "outputs" / "data"
 FIGURE_DIR = ROOT / "outputs" / "figures"
 REPORT_DIR = ROOT / "outputs" / "reports"
+GETDP_DIR = ROOT / "outputs" / "getdp"
 SOURCE_PDF = ROOT / "docs" / "sources" / "prysmian_voltalene_20_35kv.pdf"
 PRYSMIAN_BALTICS_PDF = (
     ROOT
@@ -82,9 +88,12 @@ POWER_FACTOR_MODE = "leading"
 NOMINAL_LINE_VOLTAGE_V = 35_000.0
 OUTER_RADIUS_M = 1.0
 FREQUENCY_HZ = 60.0
-TEMPERATURE_C = 20.0
+TEMPERATURE_C = 90.0
 CONDUCTOR_RADIUS_MM = 7.0
 CABLE_SPACING_MM = 40.0
+METAL_MESH_MM = 0.10
+CABLE_LAYER_MESH_MM = 0.25
+NEAR_CABLE_MESH_MM = 0.50
 
 
 def _format_complex(value: complex, decimals: int = 6) -> str:
@@ -105,13 +114,15 @@ def _safe_percent_difference(value: float, reference: float) -> float:
 
 def _run_source_studies(*, reuse_existing: bool) -> None:
     commands = [
-        [sys.executable, str(ROOT / "scripts" / "run_getdp_comparison.py")],
-        [sys.executable, str(ROOT / "scripts" / "run_getdp_matrix_study.py")],
+        ([sys.executable, str(ROOT / "scripts" / "run_getdp_comparison.py")], True),
+        ([sys.executable, str(ROOT / "scripts" / "run_getdp_matrix_study.py")], True),
+        ([sys.executable, str(ROOT / "scripts" / "run_atp_study.py")], False),
     ]
     if reuse_existing:
-        for command in commands:
-            command.append("--reuse-existing")
-    for command in commands:
+        for command, supports_reuse in commands:
+            if supports_reuse:
+                command.append("--reuse-existing")
+    for command, _ in commands:
         print(f"Executing: {' '.join(command)}", flush=True)
         completed = subprocess.run(
             command,
@@ -661,6 +672,91 @@ def _external_field_rows() -> list[dict[str, Any]]:
     return rows
 
 
+def _fem_screen_voltage_rows() -> tuple[
+    list[dict[str, float | str]],
+    list[dict[str, float | str]],
+]:
+    profile_rows: list[dict[str, float | str]] = []
+    summary_rows: list[dict[str, float | str]] = []
+    for formation in FORMATIONS:
+        phasors = read_getdp_case(GETDP_DIR / f"{formation}_nominal")
+        profile = calculate_screen_voltage_profile(
+            phasors.screen_voltage_gradients_v_per_m,
+            length_m=LENGTH_M,
+            current_a=CURRENT_A,
+            power_factor=POWER_FACTOR,
+            power_factor_mode=POWER_FACTOR_MODE,
+        )
+        profile_rows.extend(
+            screen_voltage_profile_rows(
+                profile,
+                formation=formation,
+                source="FEM",
+            )
+        )
+        for phase, voltage in profile.open_end_magnitudes_v.items():
+            summary_rows.append(
+                {
+                    "source": "FEM",
+                    "formation": formation,
+                    "screen": phase,
+                    "open_end_voltage_v": voltage,
+                    "length_m": LENGTH_M,
+                    "current_a": CURRENT_A,
+                    "power_factor": POWER_FACTOR,
+                    "power_factor_mode": POWER_FACTOR_MODE,
+                    "temperature_deg_c": TEMPERATURE_C,
+                }
+            )
+    return profile_rows, summary_rows
+
+
+def _open_end_magnitude_lookup(
+    rows: pd.DataFrame,
+) -> dict[str, dict[str, float]]:
+    lookup: dict[str, dict[str, float]] = {}
+    for formation in FORMATIONS:
+        selected = rows[rows["formation"] == formation]
+        lookup[formation] = {
+            str(row.screen): float(row.open_end_voltage_v)
+            for row in selected.itertuples(index=False)
+        }
+    return lookup
+
+
+def fem_atp_comparison_rows(
+    *,
+    fem_open_end_magnitudes: dict[str, dict[str, float]],
+    atp_open_end_magnitudes: dict[str, dict[str, float]],
+) -> list[dict[str, float | str]]:
+    rows: list[dict[str, float | str]] = []
+    for formation in FORMATIONS:
+        for phase in PHASES:
+            fem_value = float(fem_open_end_magnitudes[formation][phase])
+            atp_value = float(atp_open_end_magnitudes[formation][phase])
+            difference = atp_value - fem_value
+            percent = (
+                difference / fem_value * 100.0
+                if abs(fem_value) > 1.0e-15
+                else float("nan")
+            )
+            rows.append(
+                {
+                    "formation": formation,
+                    "screen": phase,
+                    "fem_open_end_voltage_v": fem_value,
+                    "atp_open_end_voltage_v": atp_value,
+                    "difference_atp_minus_fem_v": difference,
+                    "difference_percent_vs_fem": percent,
+                    "length_m": LENGTH_M,
+                    "current_a": CURRENT_A,
+                    "power_factor": POWER_FACTOR,
+                    "temperature_deg_c": TEMPERATURE_C,
+                }
+            )
+    return rows
+
+
 def _matrix_markdown(
     matrix: np.ndarray,
     labels: tuple[str, ...],
@@ -720,7 +816,7 @@ def _plot_magnitude_heatmaps(
                     color=color,
                     fontsize=9,
                 )
-    figure.suptitle("|Zabc| a 60 Hz e 20 C (ohm/km)")
+    figure.suptitle("|Zabc| a 60 Hz e 90 C (ohm/km)")
     if image is not None:
         figure.colorbar(image, ax=axes.ravel().tolist(), shrink=0.86)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -797,7 +893,7 @@ def _plot_practical_comparison(
     for axis in axes.ravel():
         axis.grid(axis="y", alpha=0.25)
     figure.suptitle(
-        "Comparacao pratica com carga puramente capacitiva a 60 Hz e 20 C",
+        "Comparacao pratica com carga puramente capacitiva a 60 Hz e 90 C",
         fontsize=14,
     )
     figure.tight_layout()
@@ -928,6 +1024,46 @@ def _plot_external_field(
         axis.grid(which="both", alpha=0.25)
     figure.suptitle(
         "A soma IA + IB + IC = 0 reduz fortemente o campo distante",
+        fontsize=14,
+    )
+    figure.tight_layout()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(output_path, dpi=300, bbox_inches="tight")
+    plt.close(figure)
+
+
+def _plot_screen_voltage_profile(
+    profiles: pd.DataFrame,
+    output_path: Path,
+) -> None:
+    colors = {"A": "#2E74B5", "B": "#D9822B", "C": "#2A9D8F"}
+    labels = {"flat": "Plana", "trefoil": "Trifolio"}
+    figure, axes = plt.subplots(1, 2, figsize=(11.5, 4.9), sharey=True)
+    for axis, formation in zip(axes, FORMATIONS, strict=True):
+        selected_formation = profiles[profiles["formation"] == formation]
+        for source, linestyle in (("FEM", "-"), ("ATP", "--")):
+            selected_source = selected_formation[
+                selected_formation["source"] == source
+            ]
+            for phase in PHASES:
+                selected_phase = selected_source[
+                    selected_source["screen"] == phase
+                ]
+                axis.plot(
+                    selected_phase["distance_m"],
+                    selected_phase["voltage_magnitude_v"],
+                    color=colors[phase],
+                    linestyle=linestyle,
+                    linewidth=2.0 if source == "FEM" else 1.6,
+                    label=f"{source} S{phase}",
+                )
+        axis.set_xlabel("Distancia desde a extremidade aterrada (m)")
+        axis.set_title(labels[formation])
+        axis.grid(True, alpha=0.25)
+        axis.legend(fontsize=8, ncol=2)
+    axes[0].set_ylabel("Modulo Vblindagem-terra (V RMS)")
+    figure.suptitle(
+        "Tensao entre blindagem e terra com aterramento em uma extremidade",
         fontsize=14,
     )
     figure.tight_layout()
@@ -1090,6 +1226,8 @@ def _write_report(
     analytical_reactance: pd.DataFrame,
     catalogue_reactance: pd.DataFrame,
     external_field: pd.DataFrame,
+    screen_voltage_summary: pd.DataFrame,
+    fem_atp_comparison: pd.DataFrame,
     validations: pd.DataFrame,
     case_results: pd.DataFrame,
     output_path: Path,
@@ -1192,6 +1330,38 @@ def _write_report(
         "Unidade",
         "Passou",
     ]
+    screen_voltage_view = screen_voltage_summary[
+        [
+            "source",
+            "formation",
+            "screen",
+            "open_end_voltage_v",
+        ]
+    ].copy()
+    screen_voltage_view.columns = [
+        "Fonte",
+        "Formacao",
+        "Blindagem",
+        "V na extremidade aberta (V)",
+    ]
+    fem_atp_view = fem_atp_comparison[
+        [
+            "formation",
+            "screen",
+            "fem_open_end_voltage_v",
+            "atp_open_end_voltage_v",
+            "difference_atp_minus_fem_v",
+            "difference_percent_vs_fem",
+        ]
+    ].copy()
+    fem_atp_view.columns = [
+        "Formacao",
+        "Blindagem",
+        "FEM (V)",
+        "ATP (V)",
+        "ATP - FEM (V)",
+        "Diferenca (%)",
+    ]
 
     flat_r1_vs_rdc_percent = percent_difference(
         flat.positive_sequence_impedance_ohm_per_km.real,
@@ -1255,6 +1425,14 @@ def _write_report(
         / NOMINAL_LINE_VOLTAGE_V
         * 100.0
     )
+    maximum_fem_screen_voltage = float(
+        screen_voltage_summary[
+            screen_voltage_summary["source"] == "FEM"
+        ]["open_end_voltage_v"].max()
+    )
+    maximum_atp_difference_percent = float(
+        fem_atp_comparison["difference_percent_vs_fem"].abs().max()
+    )
 
     report = f"""# Comparacao das matrizes de impedancia: plana e trifolio
 
@@ -1263,7 +1441,8 @@ def _write_report(
 Foram reexecutados os modelos magnetodinamicos 2D no Gmsh/GetDP para tres
 cabos Prysmian Voltalene 20/35 kV, 1x150 mm2 Al, codigo 46564537. O trecho
 comparado possui 150 m, espacamento entre centros de 40 mm, frequencia de
-60 Hz, temperatura de 20 C e blindagens aterradas nas duas extremidades.
+60 Hz, temperatura eletrica de 90 C e blindagens aterradas em apenas uma
+extremidade.
 O dominio nominal e circular, com raio de 1,0 m e condicao `Az = 0`.
 
 O ponto de operacao foi refeito para um banco ideal puramente capacitivo:
@@ -1297,9 +1476,9 @@ a construcao da blindagem de cobre foi conferida na pagina 3.
 {manufacturer_view.to_markdown(index=False)}
 
 A resistencia de catalogo, 0,206 ohm/km, e uma resistencia CC maxima a
-20 C. Ela foi usada para calibrar a condutividade equivalente do aluminio.
-As resistencias `R1` calculadas em CA incluem efeito pelicular, proximidade e
-perdas refletidas pelas blindagens: ficam
+20 C. Ela foi usada como referencia de calibracao e corrigida termicamente
+para 90 C no estudo atual. As resistencias `R1` calculadas em CA incluem
+efeito pelicular, proximidade e perdas refletidas pelas blindagens: ficam
 {flat_r1_vs_rdc_percent:.6f}% acima do valor CC na formacao plana e
 {trefoil_r1_vs_rdc_percent:.6f}% acima no trifolio.
 
@@ -1354,11 +1533,12 @@ ohm/km no trifolio, coerentes com a ordem de grandeza publicada.
 - Frequencia e temperatura: {FREQUENCY_HZ:.0f} Hz e {TEMPERATURE_C:.0f} C.
 - Operacao: 300 A, fator de potencia 0 adiantado; corrente a +90 graus.
 - Malha nos condutores de aluminio e blindagens: 0,10 mm.
-- Malha na isolacao e cobertura: 1,0 mm.
+- Malha na isolacao e cobertura: 0,25 mm.
+- Regiao de ar proxima aos cabos: 0,50 mm.
 - Distancia entre centros: 40 mm; diametro externo: 39 mm.
 - Raio do dominio de calculo: {OUTER_RADIUS_M:.1f} m.
-- Blindagens: gradiente longitudinal nulo, representando aterramento solido
-  em ambas as extremidades.
+- Blindagens: corrente longitudinal nula, representando aterramento em apenas
+  uma extremidade e extremidade oposta aberta.
 - Matriz: tres excitacoes independentes de 1 A, uma por fase; cada coluna de
   `Zabc` resulta dos tres gradientes de tensao calculados.
 
@@ -1485,6 +1665,31 @@ As maiores correntes de blindagem por ampere de fase sao
 {flat_screen_ratio:.9f} A/A e {trefoil_screen_ratio:.9f} A/A,
 respectivamente.
 
+## Tensao blindagem-terra e comparacao ATP
+
+Para representar a blindagem aterrada em apenas uma extremidade, a corrente
+longitudinal da blindagem foi imposta como zero no FEM. O gradiente de tensao
+obtido em cada blindagem foi integrado linearmente de `x = 0`, extremidade
+aterrada, ate `x = {LENGTH_M:.0f} m`, extremidade aberta. O mesmo procedimento
+foi aplicado a matriz 6x6 calculada pelo ATP `CABLE PARAMETERS`, mantendo as
+correntes das blindagens iguais a zero.
+
+{screen_voltage_view.round(6).to_markdown(index=False)}
+
+![Tensao blindagem-terra](../figures/screen_voltage_to_ground_profile.png)
+
+Na extremidade aberta, a maior tensao FEM entre blindagem e terra e
+{maximum_fem_screen_voltage:.6f} V RMS. A comparacao direta ATP versus FEM para
+os mesmos 150 m, 300 A, 60 Hz e 90 C e:
+
+{fem_atp_view.round(6).to_markdown(index=False)}
+
+A maior diferenca percentual ATP versus FEM nesse indicador e
+{maximum_atp_difference_percent:.6f}%. As diferencas refletem as hipoteses
+distintas de retorno e parametrizacao de cabo: o ATP inclui o solo homogeneo
+do `CABLE PARAMETERS`, enquanto o FEM 2D usa a fronteira magnetica externa como
+referencia do dominio.
+
 ## Validacao
 
 {validation_view.to_markdown(index=False)}
@@ -1564,6 +1769,9 @@ blindagens.
 - Validacao analitica: `outputs/data/getdp_reactance_analytical_validation.csv`.
 - Comparacao com catalogos: `outputs/data/getdp_reactance_catalogue_comparison.csv`.
 - Campo externo equilibrado: `outputs/data/getdp_balanced_external_field_profile.csv`.
+- Perfil FEM da tensao blindagem-terra: `outputs/data/getdp_screen_voltage_profile.csv`.
+- Perfil ATP da tensao blindagem-terra: `outputs/data/atp_screen_voltage_profile.csv`.
+- Comparacao ATP versus FEM: `outputs/data/fem_atp_single_point_comparison.csv`.
 - Validacoes: `outputs/data/getdp_formation_comparison_validation.csv`.
 
 Execute tudo novamente com:
@@ -1651,6 +1859,35 @@ def main() -> int:
         _catalogue_reactance_rows(metrics)
     )
     external_field_frame = pd.DataFrame(_external_field_rows())
+    fem_screen_profile_rows, fem_screen_summary_rows = (
+        _fem_screen_voltage_rows()
+    )
+    fem_screen_profile_frame = pd.DataFrame(fem_screen_profile_rows)
+    fem_screen_summary_frame = pd.DataFrame(fem_screen_summary_rows)
+    atp_screen_profile_frame = pd.read_csv(
+        DATA_DIR / "atp_screen_voltage_profile.csv"
+    )
+    atp_screen_summary_frame = pd.read_csv(
+        DATA_DIR / "atp_single_point_open_end_summary.csv"
+    )
+    screen_voltage_profile_frame = pd.concat(
+        [fem_screen_profile_frame, atp_screen_profile_frame],
+        ignore_index=True,
+    )
+    screen_voltage_summary_frame = pd.concat(
+        [fem_screen_summary_frame, atp_screen_summary_frame],
+        ignore_index=True,
+    )
+    fem_atp_comparison_frame = pd.DataFrame(
+        fem_atp_comparison_rows(
+            fem_open_end_magnitudes=_open_end_magnitude_lookup(
+                fem_screen_summary_frame
+            ),
+            atp_open_end_magnitudes=_open_end_magnitude_lookup(
+                atp_screen_summary_frame
+            ),
+        )
+    )
     validation_frame = pd.DataFrame(
         _validation_rows(matrices, metrics, case_results)
     )
@@ -1684,6 +1921,22 @@ def main() -> int:
         DATA_DIR / "getdp_balanced_external_field_profile.csv",
         index=False,
     )
+    fem_screen_profile_frame.to_csv(
+        DATA_DIR / "getdp_screen_voltage_profile.csv",
+        index=False,
+    )
+    fem_screen_summary_frame.to_csv(
+        DATA_DIR / "getdp_single_point_open_end_summary.csv",
+        index=False,
+    )
+    screen_voltage_summary_frame.to_csv(
+        DATA_DIR / "single_point_open_end_summary.csv",
+        index=False,
+    )
+    fem_atp_comparison_frame.to_csv(
+        DATA_DIR / "fem_atp_single_point_comparison.csv",
+        index=False,
+    )
     validation_frame.to_csv(
         DATA_DIR / "getdp_formation_comparison_validation.csv",
         index=False,
@@ -1711,6 +1964,10 @@ def main() -> int:
         external_field_frame,
         FIGURE_DIR / "getdp_balanced_external_field.png",
     )
+    _plot_screen_voltage_profile(
+        screen_voltage_profile_frame,
+        FIGURE_DIR / "screen_voltage_to_ground_profile.png",
+    )
     _write_report(
         matrices,
         metrics,
@@ -1719,6 +1976,8 @@ def main() -> int:
         analytical_reactance_frame,
         catalogue_reactance_frame,
         external_field_frame,
+        screen_voltage_summary_frame,
+        fem_atp_comparison_frame,
         validation_frame,
         case_results,
         REPORT_DIR / "flat_vs_trefoil_matrix_150m_report.md",

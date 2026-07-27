@@ -6,9 +6,9 @@ SetFactory("Built-in");
 DefineConstant[
   hMetal = {0.10e-3, Min 0.05e-3, Max 0.50e-3,
     Name "Mesh/Conductor and screen size [m]"},
-  hCable = {1.00e-3, Min 0.25e-3, Max 3.00e-3,
+  hCable = {0.25e-3, Min 0.10e-3, Max 3.00e-3,
     Name "Mesh/Insulation and sheath size [m]"},
-  hAirNear = {2.00e-3, Min 0.50e-3, Max 10.0e-3,
+  hAirNear = {0.50e-3, Min 0.25e-3, Max 10.0e-3,
     Name "Mesh/Near-air size [m]"},
   hAirFar = {55.0e-3, Min 10.0e-3, Max 100.0e-3,
     Name "Mesh/Far-air size [m]"},

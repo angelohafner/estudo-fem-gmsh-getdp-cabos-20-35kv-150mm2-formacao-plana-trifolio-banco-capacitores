@@ -3,6 +3,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT / "models" / "cable_magnetodynamic.pro"
+FLAT_GEO_PATH = ROOT / "models" / "flat_formation.geo"
+TREFOIL_GEO_PATH = ROOT / "models" / "trefoil_formation.geo"
 MATRIX_SCRIPT_PATH = ROOT / "scripts" / "run_getdp_matrix_study.py"
 Y_SCRIPT_PATH = ROOT / "scripts" / "run_getdp_y_sequence_study.py"
 VOLTAGE_SCRIPT_PATH = (
@@ -96,6 +98,25 @@ def test_getdp_model_exports_longitudinal_electric_field() -> None:
     assert "[-(Dt[{a}] + {ur})]" in model
     assert 'Print[electricField, OnElementsOf Conductors,' in model
     assert 'StrCat[outputPath, "e.pos"]' in model
+
+
+def test_getdp_model_supports_open_screens_for_single_end_bonding() -> None:
+    model = MODEL_PATH.read_text(encoding="utf-8")
+
+    assert "ScreenOpenMode = {0," in model
+    assert "If(ScreenOpenMode)" in model
+    assert "{ Region ScreenA; Value 0.0; }" in model
+    assert "If(!ScreenOpenMode)" in model
+    assert 'StrCat[outputPath, "voltage_screen_A.txt"]' in model
+    assert 'StrCat[outputPath, "voltage_screen_B.txt"]' in model
+    assert 'StrCat[outputPath, "voltage_screen_C.txt"]' in model
+
+
+def test_geo_defaults_match_requested_mesh_sizes() -> None:
+    for path in (FLAT_GEO_PATH, TREFOIL_GEO_PATH):
+        geo = path.read_text(encoding="utf-8")
+        assert "hCable = {0.25e-3" in geo
+        assert "hAirNear = {0.50e-3" in geo
 
 
 def test_y_study_runner_never_sets_phase_c_current() -> None:

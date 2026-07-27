@@ -11,187 +11,270 @@
   },
   "assumptions": {
     "frequency_hz": 60.0,
+    "temperature_deg_c": 90.0,
     "earth_resistivity_ohm_m": 100.0,
     "burial_depth_m": 1.0,
     "cable_clearance_mm": 1.0,
     "centre_spacing_mm": 40.0,
-    "screen_grounding": "both_ends",
+    "screen_grounding": "single_end",
     "screen_outer_radius_mm": 16.60759944474525
   },
   "z_phase_ohm_per_km": [
     [
       {
-        "real": 0.583853,
-        "imag": 0.577138,
-        "magnitude": 0.8209583403882319,
-        "angle_deg": 44.668613392114906
+        "real": 0.622713,
+        "imag": 0.655041,
+        "magnitude": 0.903797649947155,
+        "angle_deg": 46.44931096889522
       },
       {
-        "real": 0.382427,
-        "imag": 0.420078,
-        "magnitude": 0.5680809241763007,
-        "angle_deg": 47.68616724807975
+        "real": 0.36328499999999997,
+        "imag": 0.499696,
+        "magnitude": 0.6177961505553429,
+        "angle_deg": 53.98239758676222
       },
       {
-        "real": 0.372411,
-        "imag": 0.37491,
-        "magnitude": 0.5284387012899415,
-        "angle_deg": 45.19159319665956
+        "real": 0.354286,
+        "imag": 0.452706,
+        "magnitude": 0.5748576277931781,
+        "angle_deg": 51.95340110865824
       }
     ],
     [
       {
-        "real": 0.382427,
-        "imag": 0.420078,
-        "magnitude": 0.5680809241763007,
-        "angle_deg": 47.68616724807975
+        "real": 0.36328499999999997,
+        "imag": 0.499696,
+        "magnitude": 0.6177961505553429,
+        "angle_deg": 53.98239758676222
       },
       {
-        "real": 0.597987,
-        "imag": 0.563083,
-        "magnitude": 0.8213713636705384,
-        "angle_deg": 43.27809711765151
+        "real": 0.636108,
+        "imag": 0.644562,
+        "magnitude": 0.9055901719365113,
+        "angle_deg": 45.37821724908456
       },
       {
-        "real": 0.382427,
-        "imag": 0.420078,
-        "magnitude": 0.5680809241763007,
-        "angle_deg": 47.68616724807975
+        "real": 0.36328499999999997,
+        "imag": 0.499696,
+        "magnitude": 0.6177961505553429,
+        "angle_deg": 53.98239758676222
       }
     ],
     [
       {
-        "real": 0.372411,
-        "imag": 0.37491,
-        "magnitude": 0.5284387012899415,
-        "angle_deg": 45.19159319665956
+        "real": 0.354286,
+        "imag": 0.452706,
+        "magnitude": 0.5748576277931781,
+        "angle_deg": 51.95340110865824
       },
       {
-        "real": 0.382427,
-        "imag": 0.420078,
-        "magnitude": 0.5680809241763007,
-        "angle_deg": 47.68616724807975
+        "real": 0.36328499999999997,
+        "imag": 0.499696,
+        "magnitude": 0.6177961505553429,
+        "angle_deg": 53.98239758676222
       },
       {
-        "real": 0.583853,
-        "imag": 0.577138,
-        "magnitude": 0.8209583403882319,
-        "angle_deg": 44.668613392114906
+        "real": 0.622713,
+        "imag": 0.655041,
+        "magnitude": 0.903797649947155,
+        "angle_deg": 46.44931096889522
       }
     ]
   ],
   "z_sequence_ohm_per_km": [
     [
       {
-        "real": 1.346741,
-        "imag": 1.3824970000000003,
-        "magnitude": 1.9300283096602497,
-        "angle_deg": 45.750594376216306
+        "real": 1.3477486666666667,
+        "imag": 1.6196133333333333,
+        "magnitude": 2.1070296196334994,
+        "angle_deg": 50.23472803145558
       },
       {
-        "real": 0.004956549462648393,
-        "imag": -0.012157004500464677,
-        "magnitude": 0.01312860011577771,
-        "angle_deg": -67.81871714600503
+        "real": 0.00680748450585791,
+        "imag": -0.012549757630782832,
+        "magnitude": 0.014277193767995426,
+        "angle_deg": -61.522846226038354
       },
       {
-        "real": -0.01300654946264835,
-        "imag": 0.0017860045004648257,
-        "magnitude": 0.013128600115777718,
-        "angle_deg": 172.18128285399453
+        "real": -0.014272151172524443,
+        "imag": 0.0003794242974496336,
+        "magnitude": 0.014277193767995374,
+        "angle_deg": 178.47715377396113
       }
     ],
     [
       {
-        "real": -0.013006549462648408,
-        "imag": 0.0017860045004647247,
-        "magnitude": 0.013128600115777761,
-        "angle_deg": 172.181282853995
+        "real": -0.014272151172524498,
+        "imag": 0.00037942429744954205,
+        "magnitude": 0.014277193767995428,
+        "angle_deg": 178.47715377396153
       },
       {
-        "real": 0.209476,
-        "imag": 0.16743100000000005,
-        "magnitude": 0.2681666167460074,
-        "angle_deg": 38.634815862171195
+        "real": 0.2668926666666667,
+        "imag": 0.16751533333333338,
+        "magnitude": 0.3151080488058378,
+        "angle_deg": 32.11446032980372
       },
       {
-        "real": -0.029152085975487158,
-        "imag": 0.019101105943840218,
-        "magnitude": 0.03485249438705935,
-        "angle_deg": 146.76627659828577
+        "real": -0.029387549217972885,
+        "imag": 0.01873860497787325,
+        "magnitude": 0.0348534555755316,
+        "angle_deg": 147.47688593546195
       }
     ],
     [
       {
-        "real": 0.0049565494626482845,
-        "imag": -0.012157004500464728,
-        "magnitude": 0.013128600115777716,
-        "angle_deg": -67.81871714600554
+        "real": 0.006807484505857856,
+        "imag": -0.012549757630782917,
+        "magnitude": 0.014277193767995475,
+        "angle_deg": -61.52284622603871
       },
       {
-        "real": 0.03111808597548708,
-        "imag": 0.015695894056159766,
-        "magnitude": 0.03485249438705926,
-        "angle_deg": 26.766276598285742
+        "real": 0.030921882551306245,
+        "imag": 0.016081061688793415,
+        "magnitude": 0.034853455575531635,
+        "angle_deg": 27.476885935461937
       },
       {
-        "real": 0.20947599999999994,
-        "imag": 0.16743100000000002,
-        "magnitude": 0.26816661674600734,
-        "angle_deg": 38.6348158621712
+        "real": 0.2668926666666667,
+        "imag": 0.1675153333333333,
+        "magnitude": 0.31510804880583776,
+        "angle_deg": 32.114460329803705
       }
     ]
   ],
+  "single_end_open_end_screen_voltage_v": [
+    {
+      "source": "ATP",
+      "formation": "flat",
+      "screen": "A",
+      "open_end_voltage_v": 4.634856439871475,
+      "length_m": 150.0,
+      "current_a": 300.0,
+      "power_factor": 0.0,
+      "power_factor_mode": "leading",
+      "temperature_deg_c": 90.0
+    },
+    {
+      "source": "ATP",
+      "formation": "flat",
+      "screen": "B",
+      "open_end_voltage_v": 2.987145079345369,
+      "length_m": 150.0,
+      "current_a": 300.0,
+      "power_factor": 0.0,
+      "power_factor_mode": "leading",
+      "temperature_deg_c": 90.0
+    },
+    {
+      "source": "ATP",
+      "formation": "flat",
+      "screen": "C",
+      "open_end_voltage_v": 4.634251300824804,
+      "length_m": 150.0,
+      "current_a": 300.0,
+      "power_factor": 0.0,
+      "power_factor_mode": "leading",
+      "temperature_deg_c": 90.0
+    },
+    {
+      "source": "ATP",
+      "formation": "trefoil",
+      "screen": "A",
+      "open_end_voltage_v": 2.987426474837915,
+      "length_m": 150.0,
+      "current_a": 300.0,
+      "power_factor": 0.0,
+      "power_factor_mode": "leading",
+      "temperature_deg_c": 90.0
+    },
+    {
+      "source": "ATP",
+      "formation": "trefoil",
+      "screen": "B",
+      "open_end_voltage_v": 2.9872236924612023,
+      "length_m": 150.0,
+      "current_a": 300.0,
+      "power_factor": 0.0,
+      "power_factor_mode": "leading",
+      "temperature_deg_c": 90.0
+    },
+    {
+      "source": "ATP",
+      "formation": "trefoil",
+      "screen": "C",
+      "open_end_voltage_v": 2.9872351086004696,
+      "length_m": 150.0,
+      "current_a": 300.0,
+      "power_factor": 0.0,
+      "power_factor_mode": "leading",
+      "temperature_deg_c": 90.0
+    }
+  ],
+  "generated_by_formation": {
+    "flat": {
+      "grounded_deck": "outputs\\atp\\flat_cables_20_35kv_150al_90c_grounded_screens.dat",
+      "grounded_listing": "outputs\\atp\\flat_cables_20_35kv_150al_90c_grounded_screens.lis",
+      "full_deck": "outputs\\atp\\flat_cables_20_35kv_150al_90c_full_6x6.dat",
+      "full_listing": "outputs\\atp\\flat_cables_20_35kv_150al_90c_full_6x6.lis"
+    },
+    "trefoil": {
+      "grounded_deck": "outputs\\atp\\trefoil_cables_20_35kv_150al_90c_grounded_screens.dat",
+      "grounded_listing": "outputs\\atp\\trefoil_cables_20_35kv_150al_90c_grounded_screens.lis",
+      "full_deck": "outputs\\atp\\trefoil_cables_20_35kv_150al_90c_full_6x6.dat",
+      "full_listing": "outputs\\atp\\trefoil_cables_20_35kv_150al_90c_full_6x6.lis"
+    }
+  },
   "z1_ohm_per_km": {
-    "real": 0.209476,
-    "imag": 0.16743100000000005,
-    "magnitude": 0.2681666167460074,
-    "angle_deg": 38.634815862171195
+    "real": 0.2668926666666667,
+    "imag": 0.16751533333333338,
+    "magnitude": 0.3151080488058378,
+    "angle_deg": 32.11446032980372
   },
   "z0_ohm_per_km": {
-    "real": 1.346741,
-    "imag": 1.3824970000000003,
-    "magnitude": 1.9300283096602497,
-    "angle_deg": 45.750594376216306
+    "real": 1.3477486666666667,
+    "imag": 1.6196133333333333,
+    "magnitude": 2.1070296196334994,
+    "angle_deg": 50.23472803145558
   },
   "screen_currents_positive_sequence_1a": [
     {
-      "real": -0.013572298414908417,
-      "imag": -0.030337250403724703,
-      "magnitude": 0.033234861912179205,
-      "angle_deg": -114.10281770673572
+      "real": -0.0003343027788260185,
+      "imag": -0.018112844704939828,
+      "magnitude": 0.018115929500116673,
+      "angle_deg": -91.0573691829741
     },
     {
-      "real": -0.016276875192886366,
-      "imag": 0.013017539752162174,
-      "magnitude": 0.020842096997277456,
-      "angle_deg": 141.3486933051328
+      "real": -0.015520984428537119,
+      "imag": 0.009342870148311755,
+      "magnitude": 0.01811601998892435,
+      "angle_deg": 148.95412532700314
     },
     {
-      "real": 0.024674651474062524,
-      "imag": 0.03001229263943068,
-      "magnitude": 0.03885326414654605,
-      "angle_deg": 50.57461545757707
+      "real": 0.01585212556148083,
+      "imag": 0.008768374097932205,
+      "magnitude": 0.018115580839107595,
+      "angle_deg": 28.948540803948777
     }
   ],
   "screen_currents_zero_sequence_1a": [
     {
-      "real": -0.39400582589064204,
-      "imag": -0.4483537675947958,
-      "magnitude": 0.5968766135075282,
-      "angle_deg": -131.30846760306116
+      "real": -0.3012416424770053,
+      "imag": -0.4222028258682554,
+      "magnitude": 0.5186537894717287,
+      "angle_deg": -125.50785078728822
     },
     {
-      "real": -0.40241066326488656,
-      "imag": -0.4591813262089865,
-      "magnitude": 0.6105586231053736,
-      "angle_deg": -131.23020597749328
+      "real": -0.30124164247700536,
+      "imag": -0.42220282586825536,
+      "magnitude": 0.5186537894717287,
+      "angle_deg": -125.50785078728822
     },
     {
-      "real": -0.394005825890642,
-      "imag": -0.4483537675947958,
-      "magnitude": 0.5968766135075281,
-      "angle_deg": -131.30846760306116
+      "real": -0.30124197684858006,
+      "imag": -0.422199767925971,
+      "magnitude": 0.5186514944087062,
+      "angle_deg": -125.50807706300898
     }
   ]
 }
