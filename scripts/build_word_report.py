@@ -561,9 +561,9 @@ def _add_cover(document: Document) -> None:
 
     metadata = [
         ("Frequência", "60 Hz"),
-        ("Temperatura", "20 °C"),
+        ("Temperatura", "90 °C"),
         ("Operação", "300 A, fp = 0 adiantado (carga capacitiva ideal)"),
-        ("Blindagens", "Aterradas nas duas extremidades"),
+        ("Blindagens", "Aterradas em uma extremidade"),
         ("Domínio nominal", "Raio de 1,0 m, Az = 0"),
         ("Data", date.today().strftime("%d/%m/%Y")),
     ]
@@ -681,6 +681,8 @@ def build_report(output_path: Path) -> Path:
     validation_rows = _read_csv(
         "getdp_formation_comparison_validation.csv"
     )
+    screen_summary_rows = _read_csv("single_point_open_end_summary.csv")
+    fem_atp_rows = _read_csv("fem_atp_single_point_comparison.csv")
     case_results = _read_csv("getdp_case_results.csv")
     practical = _practical_lookup(practical_rows)
     analytical = {
@@ -725,7 +727,7 @@ def build_report(output_path: Path) -> Path:
         "cabos unipolares Prysmian Voltalene 20/35 kV, 1 x 150 mm² de "
         "alumínio, instalados em formação plana e em trifólio. Os dois "
         "casos usam o mesmo domínio, os mesmos materiais, a mesma frequência "
-        "e blindagens aterradas nas duas extremidades."
+        "e blindagens aterradas em apenas uma extremidade."
     )
 
     flat_voltage_change = _float(
@@ -754,6 +756,15 @@ def build_report(output_path: Path) -> Path:
     loss_percent = _float(
         practical["total_joule_losses"],
         "difference_percent_vs_trefoil",
+    )
+    maximum_fem_screen_voltage = max(
+        _float(row, "open_end_voltage_v")
+        for row in screen_summary_rows
+        if row["source"] == "FEM"
+    )
+    maximum_fem_atp_difference_percent = max(
+        abs(_float(row, "difference_percent_vs_fem"))
+        for row in fem_atp_rows
     )
 
     _add_callout(
@@ -952,9 +963,10 @@ def build_report(output_path: Path) -> Path:
     _add_body_paragraph(
         document,
         (
-            "A resistência de 0,206 Ω/km é o limite CC a 20 °C. As "
+            "A resistência de 0,206 Ω/km é o limite CC a 20 °C. Neste estudo "
+            "ela é corrigida termicamente para 90 °C antes da solução FEM. As "
             "resistências R1 em CA incluem efeitos pelicular, de proximidade "
-            "e perdas refletidas pelas blindagens. O resultado fica "
+            "e acoplamentos com as blindagens. O resultado fica "
             f"{_format_number((flat_r1 / rdc - 1.0) * 100.0, 3)}% acima do "
             "valor CC na formação plana e "
             f"{_format_number((trefoil_r1 / rdc - 1.0) * 100.0, 3)}% no "
@@ -1166,7 +1178,7 @@ def build_report(output_path: Path) -> Path:
         ("Incógnita de campo", "Potencial vetor magnético axial Az"),
         ("Convenção fasorial", "Valores RMS, exp(jωt)"),
         ("Frequência", "60 Hz"),
-        ("Temperatura", "20 °C"),
+        ("Temperatura", "90 °C"),
         ("Comprimento comparado", "150 m"),
         ("Corrente de fase", "300 A RMS"),
         ("Carga", "Banco ideal puramente capacitivo"),
@@ -1177,11 +1189,12 @@ def build_report(output_path: Path) -> Path:
         ),
         ("Formações", "Plana ABC e trifólio equilátero ABC"),
         ("Distância entre centros", "40 mm"),
-        ("Blindagens", "Gradiente longitudinal nulo; aterradas nas duas extremidades"),
+        ("Blindagens", "Aterradas em uma extremidade; extremidade oposta aberta"),
         ("Raio do domínio", "1,0 m"),
         ("Contorno externo", "Az = 0"),
         ("Malha dos metais", "0,10 mm em condutores e blindagens"),
-        ("Malha das camadas do cabo", "1,0 mm em isolação e cobertura"),
+        ("Malha das camadas do cabo", "0,25 mm em isolação e cobertura"),
+        ("Malha próxima aos cabos", "0,50 mm na região de ar próxima"),
     ]
     _add_caption(
         document,
@@ -1216,10 +1229,10 @@ def build_report(output_path: Path) -> Path:
     _add_callout(
         document,
         "Interpretação das blindagens",
-        "O gradiente longitudinal de tensão igual a zero permite correntes "
-        "induzidas nas blindagens e representa a ligação sólida delas nas "
-        "duas extremidades. As perdas correspondentes participam da parte "
-        "real da impedância de sequência positiva.",
+        "A corrente longitudinal da blindagem é imposta como zero, representando "
+        "aterramento em uma extremidade e extremidade oposta aberta. O gradiente "
+        "de tensão resultante é integrado ao longo dos 150 m para obter a tensão "
+        "blindagem-terra.",
     )
 
     document.add_heading("Malhas de elementos finitos", level=1)
@@ -1634,6 +1647,98 @@ def build_report(output_path: Path) -> Path:
         "ampacidade ou desempenho térmico."
     )
 
+    document.add_heading("Tensão entre blindagem e terra", level=1)
+    _add_body_paragraph(
+        document,
+        "Com a blindagem aterrada em apenas uma extremidade, a corrente "
+        "longitudinal da blindagem é nula no regime permanente senoidal. O FEM "
+        "calcula o gradiente longitudinal de tensão de cada blindagem; esse "
+        "gradiente é integrado desde a extremidade aterrada até a extremidade "
+        "aberta do trecho de 150 m. O ATP usa a mesma condição a partir da "
+        "matriz completa 6 x 6 dos condutores e blindagens."
+    )
+    _add_figure(
+        document,
+        "screen_voltage_to_ground_profile.png",
+        "Figura 13 - Tensão blindagem-terra da extremidade aterrada à aberta.",
+        width_in=6.05,
+        source="Fonte: elaboração própria a partir de FEM Gmsh/GetDP e ATP.",
+    )
+    screen_voltage_table_rows = []
+    for row in screen_summary_rows:
+        formation_label = (
+            "Plana" if row["formation"] == "flat" else "Trifólio"
+        )
+        screen_voltage_table_rows.append(
+            (
+                row["source"],
+                formation_label,
+                row["screen"],
+                _format_number(_float(row, "open_end_voltage_v"), 6),
+            )
+        )
+    _add_caption(
+        document,
+        "Tabela 8 - Tensão na extremidade não aterrada da blindagem.",
+    )
+    _add_table(
+        document,
+        ("Fonte", "Formação", "Blindagem", "Vaberta-terra (V RMS)"),
+        screen_voltage_table_rows,
+        (1260, 1680, 1440, 4980),
+        center_columns={0, 1, 2, 3},
+        first_column_fill=True,
+        font_size=8.6,
+    )
+    fem_atp_table_rows = []
+    for row in fem_atp_rows:
+        formation_label = (
+            "Plana" if row["formation"] == "flat" else "Trifólio"
+        )
+        fem_atp_table_rows.append(
+            (
+                formation_label,
+                row["screen"],
+                _format_number(_float(row, "fem_open_end_voltage_v"), 6),
+                _format_number(_float(row, "atp_open_end_voltage_v"), 6),
+                _format_number(_float(row, "difference_atp_minus_fem_v"), 6),
+                _format_number(_float(row, "difference_percent_vs_fem"), 3),
+            )
+        )
+    _add_caption(
+        document,
+        "Tabela 9 - Comparação ATP versus FEM para a extremidade aberta.",
+    )
+    _add_table(
+        document,
+        (
+            "Formação",
+            "Blindagem",
+            "FEM (V)",
+            "ATP (V)",
+            "ATP - FEM (V)",
+            "Dif. (%)",
+        ),
+        fem_atp_table_rows,
+        (1440, 1260, 1560, 1560, 1980, 1560),
+        center_columns={0, 1, 2, 3, 4, 5},
+        first_column_fill=True,
+        font_size=8.2,
+    )
+    _add_callout(
+        document,
+        "Comparação ATP-FEM",
+        (
+            "A maior tensão FEM na extremidade aberta é "
+            f"{_format_number(maximum_fem_screen_voltage, 6)} V RMS. A maior "
+            "diferença percentual ATP versus FEM nesse indicador é "
+            f"{_format_number(maximum_fem_atp_difference_percent, 3)}%. "
+            "A comparação usa o mesmo comprimento, corrente, frequência, "
+            "temperatura elétrica de 90 °C e blindagem aberta na extremidade "
+            "remota."
+        ),
+    )
+
     document.add_heading("Validação numérica", level=1)
     validation_labels = {
         "flat_matrix_reciprocity": "Reciprocidade da matriz plana",
@@ -1677,7 +1782,7 @@ def build_report(output_path: Path) -> Path:
         )
     _add_caption(
         document,
-        "Tabela 8 - Critérios automáticos de validação.",
+        "Tabela 10 - Critérios automáticos de validação.",
     )
     _add_table(
         document,
@@ -1802,13 +1907,11 @@ def build_report(output_path: Path) -> Path:
         (
             f"As perdas totais diferem em "
             f"{_format_number(_float(practical['total_joule_losses'], 'difference_value'), 2)} W, "
-            f"ou {_format_number(loss_percent, 3)}%. A maior corrente de "
-            "blindagem é "
-            f"{_format_number(_float(practical['maximum_screen_current_ratio'], 'flat_value') * 100.0, 3)}% "
-            "da corrente de fase na formação plana e "
-            f"{_format_number(_float(practical['maximum_screen_current_ratio'], 'trefoil_value') * 100.0, 3)}% "
-            "no trifólio. Esses indicadores podem favorecer o trifólio, mas "
-            "precisam ser avaliados com o projeto térmico e construtivo."
+            f"ou {_format_number(loss_percent, 3)}%. Como a blindagem está "
+            "aterrada em apenas uma extremidade, a corrente longitudinal de "
+            "blindagem é nula no modelo. O critério complementar passa a ser "
+            "a tensão induzida na extremidade aberta, comparada neste relatório "
+            "por FEM e ATP."
         ),
         (
             "Um conjunto trifásico igual instalado ao lado deste tende a "
@@ -1877,6 +1980,22 @@ def build_report(output_path: Path) -> Path:
         (
             "Perfil de campo externo",
             "outputs/data/getdp_balanced_external_field_profile.csv",
+        ),
+        (
+            "Perfil FEM blindagem-terra",
+            "outputs/data/getdp_screen_voltage_profile.csv",
+        ),
+        (
+            "Perfil ATP blindagem-terra",
+            "outputs/data/atp_screen_voltage_profile.csv",
+        ),
+        (
+            "Comparação ATP versus FEM",
+            "outputs/data/fem_atp_single_point_comparison.csv",
+        ),
+        (
+            "Figura blindagem-terra",
+            "outputs/figures/screen_voltage_to_ground_profile.png",
         ),
         (
             "Modelo geométrico",

@@ -5,6 +5,7 @@ import pytest
 
 from cable_fem.formation_comparison import calculate_formation_metrics
 from scripts.run_getdp_formation_comparison import (
+    fem_atp_comparison_rows,
     matrix_comparison_rows,
     practical_comparison_rows,
 )
@@ -65,3 +66,22 @@ def test_practical_rows_use_trefoil_as_percentage_reference() -> None:
     assert by_metric["total_joule_losses"][
         "difference_value"
     ] == pytest.approx(810.0)
+
+
+def test_fem_atp_comparison_rows_compare_open_end_screen_voltage() -> None:
+    rows = fem_atp_comparison_rows(
+        fem_open_end_magnitudes={
+            "flat": {"A": 10.0, "B": 20.0, "C": 30.0},
+            "trefoil": {"A": 40.0, "B": 50.0, "C": 60.0},
+        },
+        atp_open_end_magnitudes={
+            "flat": {"A": 11.0, "B": 18.0, "C": 33.0},
+            "trefoil": {"A": 44.0, "B": 55.0, "C": 54.0},
+        },
+    )
+
+    assert len(rows) == 6
+    flat_a = next(row for row in rows if row["formation"] == "flat" and row["screen"] == "A")
+    assert flat_a["fem_open_end_voltage_v"] == pytest.approx(10.0)
+    assert flat_a["atp_open_end_voltage_v"] == pytest.approx(11.0)
+    assert flat_a["difference_percent_vs_fem"] == pytest.approx(10.0)

@@ -24,6 +24,7 @@ class VoltageDropResult:
 @dataclass(frozen=True)
 class GetdpCasePhasors:
     phase_voltage_gradients_v_per_m: dict[str, complex]
+    screen_voltage_gradients_v_per_m: dict[str, complex]
     phase_currents_a: dict[str, complex]
     screen_currents_a: dict[str, complex]
     conductor_losses_w_per_m: float
@@ -285,6 +286,14 @@ def read_getdp_case(output_dir: Path) -> GetdpCasePhasors:
         phase: parse_getdp_phasor(output_dir / f"current_{phase}.txt")
         for phase in PHASES
     }
+    screen_voltages = {}
+    for phase in PHASES:
+        screen_voltage_path = output_dir / f"voltage_screen_{phase}.txt"
+        screen_voltages[phase] = (
+            parse_getdp_phasor(screen_voltage_path)
+            if screen_voltage_path.exists()
+            else 0.0 + 0.0j
+        )
     screens = {
         phase: parse_getdp_phasor(
             output_dir / f"current_screen_{phase}.txt"
@@ -293,6 +302,7 @@ def read_getdp_case(output_dir: Path) -> GetdpCasePhasors:
     }
     return GetdpCasePhasors(
         phase_voltage_gradients_v_per_m=voltages,
+        screen_voltage_gradients_v_per_m=screen_voltages,
         phase_currents_a=currents,
         screen_currents_a=screens,
         conductor_losses_w_per_m=parse_getdp_scalar(

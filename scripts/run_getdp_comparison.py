@@ -57,6 +57,11 @@ CATALOGUE_URL = (
     "https://latam.prysmian.com/sites/latam.prysmian.com/files/media/"
     "documents/MV_003_02_PT_Voltalene_XLPE_90.pdf"
 )
+FREQUENCY_HZ = 60.0
+TEMPERATURE_C = 90.0
+METAL_MESH_M = 0.10e-3
+CABLE_LAYER_MESH_M = 0.25e-3
+NEAR_CABLE_MESH_M = 0.50e-3
 
 
 @dataclass(frozen=True)
@@ -140,6 +145,9 @@ def _result_files_exist(case: CaseDefinition) -> bool:
         case.result_dir / "voltage_A.txt",
         case.result_dir / "voltage_B.txt",
         case.result_dir / "voltage_C.txt",
+        case.result_dir / "voltage_screen_A.txt",
+        case.result_dir / "voltage_screen_B.txt",
+        case.result_dir / "voltage_screen_C.txt",
         case.result_dir / "current_screen_A.txt",
         case.result_dir / "current_screen_B.txt",
         case.result_dir / "current_screen_C.txt",
@@ -175,7 +183,10 @@ def _run_case(
         f"{case.h_metal_m:.12g}",
         "-setnumber",
         "hCable",
-        "0.001",
+        f"{CABLE_LAYER_MESH_M:.12g}",
+        "-setnumber",
+        "hAirNear",
+        f"{NEAR_CABLE_MESH_M:.12g}",
         "-setnumber",
         "outerRadius",
         f"{case.outer_radius_m:.12g}",
@@ -205,10 +216,13 @@ def _run_case(
         post_operation,
         "-setnumber",
         "Freq",
-        "60",
+        f"{FREQUENCY_HZ:.12g}",
         "-setnumber",
         "Temperature",
-        "20",
+        f"{TEMPERATURE_C:.12g}",
+        "-setnumber",
+        "ScreenOpenMode",
+        "1",
         "-setstring",
         "outputPath",
         output_path,
@@ -720,7 +734,7 @@ def _plot_impedance(
     )
     axes.set_xticks(positions, labels)
     axes.set_ylabel("ohm/km")
-    axes.set_title("Impedancia positiva a 60 Hz e 20 C")
+    axes.set_title("Impedancia positiva a 60 Hz e 90 C")
     axes.legend()
     axes.grid(True, axis="y", color="#eceff1")
     figure.savefig(output_path, dpi=300)
@@ -913,8 +927,9 @@ def _write_report(
 
 Foram executados dois modelos magnetodinamicos 2D nativos em Gmsh/GetDP para
 tres cabos Prysmian Voltalene 20/35 kV, aluminio, 1x150 mm2, codigo 46564537.
-As blindagens equivalentes de 6 mm2 de cobre foram aterradas nas duas
-extremidades. A frequencia foi 60 Hz e a temperatura eletrica foi 20 C.
+As blindagens equivalentes de 6 mm2 de cobre foram modeladas com corrente
+longitudinal nula, representando aterramento em apenas uma extremidade. A
+frequencia foi 60 Hz e a temperatura eletrica foi 90 C.
 
 Fonte: [catalogo oficial Prysmian]({CATALOGUE_URL}).
 
@@ -946,8 +961,8 @@ operacionais das fases praticamente coincidirem.
 ## Malha
 
 Os condutores e as blindagens usam alvo de 0,10 mm. Isolacao e cobertura usam
-1,0 mm. A blindagem equivalente tem 0,5 mm de espessura radial, portanto recebe
-cinco elementos atraves da espessura. O ar cresce de 2 mm perto dos cabos ate
+0,25 mm. A blindagem equivalente tem 0,5 mm de espessura radial, portanto recebe
+cinco elementos atraves da espessura. O ar cresce de 0,5 mm perto dos cabos ate
 55 mm na fronteira distante.
 
 {_markdown_table(quality_view.round(6))}
@@ -1026,10 +1041,10 @@ def _build_cases() -> list[CaseDefinition]:
                     1.0,
                     False,
                 ),
-                CaseDefinition(
-                    formation,
-                    "nominal",
-                    0.10e-3,
+        CaseDefinition(
+            formation,
+            "nominal",
+            METAL_MESH_M,
                     1.0,
                     True,
                 ),
@@ -1040,17 +1055,17 @@ def _build_cases() -> list[CaseDefinition]:
                     1.0,
                     False,
                 ),
-                CaseDefinition(
-                    formation,
-                    "domain_small",
-                    0.10e-3,
+        CaseDefinition(
+            formation,
+            "domain_small",
+            METAL_MESH_M,
                     0.75,
                     False,
                 ),
-                CaseDefinition(
-                    formation,
-                    "domain_large",
-                    0.10e-3,
+        CaseDefinition(
+            formation,
+            "domain_large",
+            METAL_MESH_M,
                     1.50,
                     False,
                 ),
@@ -1130,8 +1145,8 @@ def main() -> int:
     nominal = case_frame[case_frame["case_name"] == "nominal"]
     summary = {
         "getdp_version": "4.0.0-git-8850e98c",
-        "frequency_hz": 60.0,
-        "temperature_deg_c": 20.0,
+        "frequency_hz": FREQUENCY_HZ,
+        "temperature_deg_c": TEMPERATURE_C,
         "length_m": 150.0,
         "formations": {
             row["formation"]: {

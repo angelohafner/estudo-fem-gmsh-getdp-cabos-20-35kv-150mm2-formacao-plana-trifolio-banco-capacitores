@@ -15,7 +15,11 @@ import numpy as np
 import yaml
 from numpy.typing import NDArray
 
-from cable_fem.geometry import cable_centres
+from cable_fem.geometry import CableCentre, cable_centres
+from cable_fem.materials import (
+    ALUMINIUM_TEMPERATURE_COEFFICIENT_PER_DEG_C,
+    COPPER_TEMPERATURE_COEFFICIENT_PER_DEG_C,
+)
 from cable_fem.models import SystemSpec
 
 
@@ -51,8 +55,8 @@ class AtpSettings:
         for name, value in positive_values.items():
             if value <= 0.0:
                 raise ValueError(f"{name} must be positive")
-        if self.screen_grounding != "both_ends":
-            raise ValueError("only both_ends screen grounding is supported")
+        if self.screen_grounding not in {"both_ends", "single_end"}:
+            raise ValueError("screen grounding must be both_ends or single_end")
 
 
 @dataclass(frozen=True)
@@ -143,16 +147,74 @@ def calibrated_core_resistivity_ohm_m(system: SystemSpec) -> float:
     return system.cable.dc_resistance_20_ohm_per_m * area_m2
 
 
+def conductor_resistivity_ohm_m(
+    system: SystemSpec,
+    temperature_deg_c: float,
+) -> float:
+    factor = 1.0 + (
+        ALUMINIUM_TEMPERATURE_COEFFICIENT_PER_DEG_C
+        * (temperature_deg_c - 20.0)
+    )
+    if factor <= 0.0:
+        raise ValueError("invalid aluminium temperature factor")
+    return calibrated_core_resistivity_ohm_m(system) * factor
+
+
+def copper_resistivity_ohm_m(
+    settings: AtpSettings,
+    temperature_deg_c: float,
+) -> float:
+    factor = 1.0 + (
+        COPPER_TEMPERATURE_COEFFICIENT_PER_DEG_C
+        * (temperature_deg_c - 20.0)
+    )
+    if factor <= 0.0:
+        raise ValueError("invalid copper temperature factor")
+    return settings.copper_resistivity_20_ohm_m * factor
+
+
+def formation_cable_centres(
+    system: SystemSpec,
+    formation: str,
+) -> tuple[CableCentre, ...]:
+    if formation == "flat":
+        return cable_centres(system)
+    if formation == "trefoil":
+        pitch = system.cable_pitch_m
+        height = math.sqrt(3.0) * pitch / 2.0
+        coordinates = {
+            "A": (-pitch / 2.0, -height / 3.0),
+            "B": (pitch / 2.0, -height / 3.0),
+            "C": (0.0, 2.0 * height / 3.0),
+        }
+        centres = []
+        for index, phase in enumerate(("A", "B", "C")):
+            x_m, y_m = coordinates[phase]
+            centres.append(
+                CableCentre(
+                    index=index,
+                    phase=phase,
+                    phase_position=0,
+                    x_m=x_m,
+                    y_m=y_m,
+                )
+            )
+        return tuple(centres)
+    raise ValueError("formation must be flat or trefoil")
+
+
 def build_cable_parameters_deck(
     system: SystemSpec,
     settings: AtpSettings,
     *,
     grounded_screens: bool,
+    formation: str = "flat",
+    temperature_deg_c: float = 20.0,
 ) -> str:
     system.validate()
     settings.validate()
 
-    centres = cable_centres(system)
+    centres = formation_cable_centres(system, formation)
     if len(centres) != 3:
         raise ValueError("ATP deck generation expects exactly three single-core cables")
 
@@ -165,25 +227,28 @@ def build_cable_parameters_deck(
         system.cable.overall_radius_m,
     ]
     physical = [
-        calibrated_core_resistivity_ohm_m(system),
+        conductor_resistivity_ohm_m(system, temperature_deg_c),
         1.0,
         1.0,
         settings.insulation_relative_permittivity,
-        settings.copper_resistivity_20_ohm_m,
+        copper_resistivity_ohm_m(settings, temperature_deg_c),
         1.0,
         1.0,
         settings.jacket_relative_permittivity,
     ]
     coordinates: list[float] = []
+    minimum_x_m = min(centre.x_m for centre in centres)
     for centre in centres:
-        coordinates.append(settings.burial_depth_m)
-        coordinates.append(centre.x_m - centres[0].x_m)
+        coordinates.append(settings.burial_depth_m - centre.y_m)
+        coordinates.append(centre.x_m - minimum_x_m)
 
     grounded_count = 3 if grounded_screens else 0
+    formation_label = "Trefoil formation" if formation == "trefoil" else "Flat formation"
     deck_lines = [
-        "C Flat formation cable impedance study - Prysmian Voltalene 20/35 kV Al 150 mm2",
+        f"C {formation_label} cable impedance study - Prysmian Voltalene 20/35 kV Al 150 mm2",
         "C Three single-core cables generated from config/cable_system.yaml.",
-        "C Screens are grounded by reducing the three sheath conductors when requested.",
+        f"C Resistivities are temperature-corrected at {temperature_deg_c:.1f} degC.",
+        "C Screens are reduced only for the both-ends grounded reference deck.",
         "CABLE PARAMETERS",
         "C       <BUS1><BUS2> pairs for phase cores and metallic screens",
         "BRANCH  CA1   CA2   CB1   CB2   CC1   CC2   SA1   SA2   SB1   SB2   SC1   SC2",
@@ -200,7 +265,7 @@ def build_cable_parameters_deck(
         compact_atp_line(physical),
         compact_atp_line(radii),
         compact_atp_line(physical),
-        "C Flat formation: vertical depth followed by horizontal coordinate for A, B, C.",
+        f"C {formation_label}: vertical depth followed by horizontal coordinate for A, B, C.",
         "C -VERT--><-HORIZ--><--VERT--><-HORIZ--><--VERT--><-HORIZ-->",
         compact_atp_line(coordinates),
         "C ----ROE-----><------FREQ--->IDEC>IPNT><-DIST-><-IPUNCH->",
@@ -381,6 +446,19 @@ def grounded_screen_currents(
     z_screen_phase = full_matrix[3:, :3]
     z_screen_screen = full_matrix[3:, 3:]
     return -np.linalg.solve(z_screen_screen, z_screen_phase @ phase_currents_a)
+
+
+def single_point_screen_voltage_gradients(
+    full_matrix: ComplexMatrix,
+    phase_currents_a: ComplexMatrix,
+) -> ComplexMatrix:
+    if full_matrix.shape != (6, 6):
+        raise ValueError("full conductor matrix must be 6x6")
+    currents = np.asarray(phase_currents_a, dtype=np.complex128)
+    if currents.shape != (3,):
+        raise ValueError("phase currents must contain three values")
+    z_screen_phase = full_matrix[3:, :3]
+    return z_screen_phase @ currents
 
 
 def phasor_to_dict(value: complex) -> dict[str, float]:

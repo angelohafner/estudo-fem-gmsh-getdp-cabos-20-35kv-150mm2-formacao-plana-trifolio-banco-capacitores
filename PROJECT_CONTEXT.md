@@ -7,8 +7,9 @@ Public repository:
 
 Find the distributed impedance of a three-phase circuit made from three
 20/35 kV aluminium single-core cables in flat and trefoil formations, with one
-150 mm2 cable per phase and metallic screens grounded at both ends. Compare
-the voltage drop over 150 m.
+150 mm2 cable per phase and metallic screens grounded at one end only. Compare
+the voltage behavior over 150 m and the induced screen-to-earth voltage from
+the grounded end to the open end.
 
 The user corrected the original conductor area from 1500 mm2 to 150 mm2.
 
@@ -47,13 +48,17 @@ Additional official reactance references:
 - The harmonic unknown is the axial magnetic vector potential `Az`.
 - Phase current constraints use one longitudinal electric-field constant per
   conductor.
-- Both-end screen bonding is represented by zero longitudinal voltage gradient
-  in each screen.
+- Single-point screen bonding is represented by zero longitudinal screen
+  current in each screen. The longitudinal voltage gradient is integrated from
+  the grounded end to the open end to obtain the screen-to-earth voltage
+  profile.
 - The 6 mm2 copper-wire screen is homogenized as a 0.5 mm annulus with
   conductance-preserving conductivity.
-- Aluminium conductivity reproduces the catalogue DC resistance.
+- Aluminium conductivity reproduces the catalogue DC resistance at 20 C and
+  is corrected to 90 C for the current nominal study.
 - The nominal air-domain radius is 1.0 m.
-- Metal targets are 0.1 mm; insulation and sheath use 1.0 mm.
+- Metal targets are 0.1 mm; insulation and sheath use 0.25 mm; near-cable air
+  uses 0.50 mm.
 - GetDP 4.0.0-git-8850e98c solves the native `.geo`/`.pro` cases.
 
 ### Legacy SciPy FEM
@@ -65,53 +70,77 @@ Additional official reactance references:
 
 - ATP/EMTP `CABLE PARAMETERS` provides an independent line-constant model.
 - Three cores and three screens are solved as a full 6x6 system.
-- Grounded screens are obtained directly and checked against Kron reduction.
+- Grounded screens are obtained directly and checked against Kron reduction
+  as a reference case.
+- For the single-point-bonding comparison, the full 6x6 impedance matrix is
+  excited with balanced phase currents and zero screen currents to calculate
+  the induced screen voltage gradient.
 - Homogeneous earth resistivity is assumed as 100 ohm.m.
 - Cable-centre depth is assumed as 1.0 m.
 
 ## Verified Results
 
-Native GetDP results at 60 Hz and 20 C:
+Native GetDP results at 60 Hz and 90 C with single-point screen bonding:
 
-- Flat: `Z1 = 0.210029 + j0.167002 ohm/km`.
-- Trefoil: `Z1 = 0.208648 + j0.149824 ohm/km`.
-- Nominal-to-fine mesh delta: `0.001092%` maximum.
-- Radius 1.0 m to 1.5 m delta: `0.015006%` maximum.
+- Flat: `Z1 = 0.265023 + j0.167384 ohm/km`.
+- Trefoil: `Z1 = 0.265035 + j0.150071 ohm/km`.
+- Nominal-to-fine mesh delta: `0.001183%` maximum.
+- Radius 1.0 m to 1.5 m delta: `0.011102%` maximum for the balanced
+  positive-sequence result.
 - At 300 A, power factor 0 leading, and 150 m, the signed changes
-  `Vsend - Vreceive` are `-13.012600 V` (flat) and `-11.673878 V`
-  (trefoil). These values represent receiving-end rises of `13.012600 V`
-  and `11.673878 V`.
+  `Vsend - Vreceive` are `-13.040142 V` (flat) and `-11.690800 V`
+  (trefoil). These values represent receiving-end rises of `13.040142 V`
+  and `11.690800 V`.
 
 The consolidated complete-matrix comparison uses trefoil as the percentage
 reference:
 
-- Flat `R1` is `0.662023%` higher.
-- Flat `X1` is `11.464831%` higher.
-- Flat `|Z1|` is `4.462682%` higher.
-- Flat receiving-end voltage rise is `11.467667%` higher, but the absolute
-  difference is only `1.338721 V`.
-- Flat total conductor-plus-screen Joule losses are `55.943 W` or `0.662023%`
-  higher at 300 A over 150 m.
-- The maximum screen-current ratio is `3.690513%` in flat formation and
-  `2.266045%` in trefoil.
+- Flat `R1` is `0.004459%` lower.
+- Flat `X1` is `11.536339%` higher.
+- Flat `|Z1|` is `2.916433%` higher.
+- Flat receiving-end voltage rise is `11.541915%` higher, but the absolute
+  difference is only `1.349342 V`.
+- Flat total conductor Joule losses are `0.478639 W` or `0.004459%` lower at
+  300 A over 150 m, because screen current is zero in single-point bonding.
+- The maximum screen-current ratio is `0.0 A/A` in both formations by model
+  constraint.
 
 The relative percentage between the two small voltage rises is visible, but
-the absolute difference is only `1.338721 V`, or `0.003824919%` of 35 kV.
+the absolute difference is only `1.349342 V`, or `0.003855263%` of 35 kV.
 Therefore, trefoil is not imperative for this 150 m section on voltage
 behavior alone, although it does materially change positive-sequence
-reactance, screen currents, and phase-to-phase voltage-change balance.
-Thermal, mechanical, ampacity, and installation checks remain outside this
-magnetodynamic conclusion.
+reactance and phase-to-phase voltage-change balance. Thermal, mechanical,
+ampacity, installation, and induced screen-voltage limits remain outside this
+voltage-regulation conclusion.
+
+With the screen grounded only at the sending end, the induced open-end
+screen-to-earth voltages from FEM are:
+
+- Flat: A `4.569335 V`, B `2.939345 V`, C `4.582146 V`.
+- Trefoil: A `2.935530 V`, B `2.935554 V`, C `2.935484 V`.
+
+The ATP full 6x6 single-point-bonding calculation gives:
+
+- Flat: A `4.634856 V`, B `2.987145 V`, C `4.634251 V`.
+- Trefoil: A `2.987426 V`, B `2.987224 V`, C `2.987235 V`.
+
+The maximum ATP-minus-FEM difference is `0.065521 V` in absolute terms and
+`1.767867%` relative to FEM across all screens and both formations.
 
 The Nexans analytical formula was evaluated with the exact FEM geometry at
 60 Hz:
 
-- Flat: `X_FEM = 0.167001534 ohm/km`,
+- Earlier flat case: `X_FEM = 0.167001534 ohm/km`,
   `X_analytical = 0.167519936 ohm/km`, difference `-0.309456%`.
-- Trefoil: `X_FEM = 0.149824418 ohm/km`,
+- Current nominal flat case: `X_FEM = 0.167384006 ohm/km`,
+  `X_analytical = 0.167519936 ohm/km`, difference `-0.081142%`.
+- Earlier trefoil case: `X_FEM = 0.149824418 ohm/km`,
   `X_analytical = 0.150118805 ohm/km`, difference `-0.196103%`.
+- Current nominal trefoil case: `X_FEM = 0.150071275 ohm/km`,
+  `X_analytical = 0.150118805 ohm/km`, difference `-0.031662%`.
 
-This independent agreement below 0.31% is the primary reactance validation.
+This independent agreement below 0.09% for the current nominal cases is the
+primary reactance validation.
 The raw catalogue comparisons are secondary because the catalogue cable
 construction, voltage class, diameter, screen, spacing, and bonding conditions
 are not all identical to the FEM case.
@@ -237,24 +266,28 @@ python -m pytest -v
 ## Validation Status
 
 - Catalogue values were checked in the official Prysmian PDF.
-- Native Gmsh and GetDP cases solve successfully for both formations.
-- Metal/cable mesh targets are checked from generated element edge lengths.
-- Mesh and outer-domain sensitivity pass with wide margin.
+- Native Gmsh and GetDP cases solve successfully for both formations at 90 C
+  with single-point screen bonding.
+- Metal, insulation/sheath, and near-cable air mesh targets are checked from
+  generated element edge lengths.
+- Mesh and outer-domain sensitivity pass with wide margin: maximum nominal
+  deltas are `0.001183%` and `0.011102%`, respectively.
 - Exact phase-domain signed voltage change agrees with the balanced
   approximation for the purely capacitive operating point.
 - Three independent basis excitations reconstruct the direct balanced
   voltages and `Z1` within numerical precision.
 - Flat and trefoil matrix-symmetry checks pass with maximum error
-  `0.001427%`.
+  `0.000900%`.
 - The consolidated 150 m comparison passes 13 checks for reciprocity,
   external-phase symmetry, trefoil uniformity, direct-versus-matrix `Z1`,
   section scaling, manufacturer-source availability, and FEM-versus-analytical
   reactance.
-- A 17-page Microsoft Word report is generated reproducibly at
-  `outputs/reports/flat_vs_trefoil_matrix_150m_report.docx`. Its 18 data
-  tables have fixed Word geometry, its 12 figures are embedded inline, all
-  accessibility checks pass, and every page was reviewed from the
-  LibreOffice/Poppler render.
+- The ATP single-point-bonding comparison passes with maximum ATP/FEM open-end
+  screen-voltage difference of `1.767867%`.
+- An 18-page Microsoft Word report is generated reproducibly at
+  `outputs/reports/flat_vs_trefoil_matrix_150m_report.docx`. Its tables have
+  fixed Word geometry, its figures are embedded inline, and the current
+  single-point-bonding pages were reviewed from the LibreOffice/Poppler render.
 - Full-matrix domain sensitivity is documented as a return-path limitation.
 - The floating-Y circuit solves phase C through the GetDP network equation;
   all KCL, sequence-content, angle, magnitude, and `Z1` checks pass.
@@ -266,7 +299,9 @@ python -m pytest -v
 - FEM current constraints, residual, loss balance, mesh sensitivity, and outer
   boundary sensitivity pass.
 - ATP grounded-screen matrix matches the Kron reduction of its full 6x6 matrix.
-- FEM and ATP positive-sequence results agree closely.
+- FEM and ATP positive-sequence and single-point screen-voltage results agree
+  closely.
+- Current automated test status: `71 passed`.
 
 ## Pending Engineering Refinements
 

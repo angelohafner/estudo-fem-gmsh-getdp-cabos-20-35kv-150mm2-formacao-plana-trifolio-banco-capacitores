@@ -64,6 +64,11 @@ CATALOGUE_URL = (
 RADII_M = (0.75, 1.0, 1.5)
 SEQUENCES = ("0", "1", "2")
 TOLERANCE_PERCENT = 0.1
+FREQUENCY_HZ = 60.0
+TEMPERATURE_C = 90.0
+METAL_MESH_M = 0.10e-3
+CABLE_LAYER_MESH_M = 0.25e-3
+NEAR_CABLE_MESH_M = 0.50e-3
 
 
 @dataclass(frozen=True)
@@ -161,10 +166,13 @@ def _ensure_mesh(
         "-2",
         "-setnumber",
         "hMetal",
-        "0.0001",
+        f"{METAL_MESH_M:.12g}",
         "-setnumber",
         "hCable",
-        "0.001",
+        f"{CABLE_LAYER_MESH_M:.12g}",
+        "-setnumber",
+        "hAirNear",
+        f"{NEAR_CABLE_MESH_M:.12g}",
         "-setnumber",
         "outerRadius",
         f"{outer_radius_m:.12g}",
@@ -189,6 +197,7 @@ def _required_scalar_files(result_dir: Path) -> list[Path]:
         files.extend(
             [
                 result_dir / f"voltage_{phase}.txt",
+                result_dir / f"voltage_screen_{phase}.txt",
                 result_dir / f"current_{phase}.txt",
                 result_dir / f"current_screen_{phase}.txt",
             ]
@@ -242,10 +251,13 @@ def _run_basis_case(
         "CableScalars",
         "-setnumber",
         "Freq",
-        "60",
+        f"{FREQUENCY_HZ:.12g}",
         "-setnumber",
         "Temperature",
-        "20",
+        f"{TEMPERATURE_C:.12g}",
+        "-setnumber",
+        "ScreenOpenMode",
+        "1",
     ]
     for name, value in _basis_current_parameters(
         case.excited_phase
@@ -300,10 +312,13 @@ def _ensure_direct_balanced_case(
         "CableScalars",
         "-setnumber",
         "Freq",
-        "60",
+        f"{FREQUENCY_HZ:.12g}",
         "-setnumber",
         "Temperature",
-        "20",
+        f"{TEMPERATURE_C:.12g}",
+        "-setnumber",
+        "ScreenOpenMode",
+        "1",
         "-setstring",
         "outputPath",
         output_path,
@@ -471,7 +486,7 @@ def _plot_matrix_heatmaps(
                     fontsize=9,
                 )
     label = "Rabc" if component == "R" else "Xabc"
-    figure.suptitle(f"{label} a 60 Hz e 20 C (ohm/km)")
+    figure.suptitle(f"{label} a 60 Hz e 90 C (ohm/km)")
     figure.colorbar(image, ax=axes.ravel().tolist(), shrink=0.86)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(output_path, dpi=300, bbox_inches="tight")
@@ -602,9 +617,9 @@ def _write_report(
 
 Este estudo evolui o modelo magnetodinamico 2D Gmsh/GetDP para separar
 impedancias proprias e mutuas. Foram usados cabos Prysmian Voltalene 20/35 kV,
-1x150 mm2 Al, codigo 46564537, a 60 Hz e 20 C. As blindagens equivalentes de
-6 mm2 de cobre permanecem com gradiente longitudinal de tensao nulo,
-representando ligacao solida nas duas extremidades.
+1x150 mm2 Al, codigo 46564537, a 60 Hz e 90 C. As blindagens equivalentes de
+6 mm2 de cobre permanecem com corrente longitudinal nula, representando
+aterramento em apenas uma extremidade.
 
 Fonte: [catalogo oficial Prysmian]({CATALOGUE_URL}).
 
@@ -674,10 +689,11 @@ estao em `outputs/data/getdp_basis_screen_currents.csv`.
 
 - Condutores de aluminio: alvo de 0,10 mm.
 - Blindagens equivalentes: alvo de 0,10 mm.
-- Isolacao e cobertura: alvo de 1,0 mm.
+- Isolacao e cobertura: alvo de 0,25 mm.
+- Regiao de ar proxima aos cabos: alvo inicial de 0,50 mm.
 - Raios externos avaliados: 0,75 m, 1,0 m e 1,5 m.
 - Fronteira externa: `Az = 0`.
-- Blindagens: gradiente longitudinal de tensao igual a zero.
+- Blindagens: corrente longitudinal imposta igual a zero.
 
 ## Conclusao
 

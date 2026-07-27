@@ -1,0 +1,7 @@
+source,formation,screen,open_end_voltage_v,length_m,current_a,power_factor,power_factor_mode,temperature_deg_c
+ATP,flat,A,4.634856439871475,150.0,300.0,0.0,leading,90.0
+ATP,flat,B,2.987145079345369,150.0,300.0,0.0,leading,90.0
+ATP,flat,C,4.634251300824804,150.0,300.0,0.0,leading,90.0
+ATP,trefoil,A,2.987426474837915,150.0,300.0,0.0,leading,90.0
+ATP,trefoil,B,2.9872236924612023,150.0,300.0,0.0,leading,90.0
+ATP,trefoil,C,2.9872351086004696,150.0,300.0,0.0,leading,90.0

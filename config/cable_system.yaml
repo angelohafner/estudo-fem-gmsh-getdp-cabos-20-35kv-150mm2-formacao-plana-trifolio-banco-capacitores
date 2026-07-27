@@ -19,12 +19,12 @@ system:
 mesh:
   conductor_size_mm: 0.1
   screen_size_mm: 0.1
-  cable_size_mm: 1.0
-  near_cable_size_mm: 2.0
+  cable_size_mm: 0.25
+  near_cable_size_mm: 0.5
   far_field_size_mm: 55.0
 
 study:
-  temperatures_deg_c: [20.0]
+  temperatures_deg_c: [90.0]
   mesh_sensitivity_mm: [0.15, 0.1, 0.075]
   outer_radius_sensitivity_m: [0.75, 1.0, 1.5]
   comparison_length_m: 150.0
@@ -39,4 +39,4 @@ atp:
   jacket_relative_permittivity: 3.5
   copper_resistivity_20_ohm_m: 1.7241e-8
   model_length_m: 1.0
-  screen_grounding: both_ends
+  screen_grounding: single_end

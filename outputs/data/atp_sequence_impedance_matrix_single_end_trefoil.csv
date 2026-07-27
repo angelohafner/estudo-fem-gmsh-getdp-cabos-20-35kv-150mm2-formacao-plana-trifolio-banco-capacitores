@@ -1,0 +1,10 @@
+from,to,r_ohm_per_km,x_ohm_per_km
+zero,zero,0.441788533,2.40464267
+zero,positive,2.48611008e-06,4.36059769e-06
+zero,negative,-5.01944342e-06,-2.72643563e-08
+positive,zero,-5.01944342e-06,-2.72643562e-08
+positive,positive,0.264589233,0.150200667
+positive,negative,-3.14209315e-06,-1.89106836e-06
+negative,zero,2.48611008e-06,4.36059769e-06
+negative,positive,3.20875981e-06,-1.77559831e-06
+negative,negative,0.264589233,0.150200667
