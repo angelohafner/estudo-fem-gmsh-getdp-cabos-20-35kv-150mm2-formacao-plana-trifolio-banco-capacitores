@@ -1,0 +1,14 @@
+validation,value,limit,unit,passed
+flat_matrix_reciprocity,2.3882081819409455e-14,0.001,%,True
+trefoil_matrix_reciprocity,3.178673517023457e-14,0.001,%,True
+flat_external_self_impedance_symmetry,0.0013010529123967426,0.01,%,True
+trefoil_diagonal_uniformity,0.0009527301360483659,0.01,%,True
+flat_matrix_vs_direct_z1,3.103130320564422e-14,0.001,%,True
+trefoil_matrix_vs_direct_z1,3.241613165196215e-14,0.001,%,True
+flat_150m_scaling,0.0,1e-12,ohm,True
+trefoil_150m_scaling,0.0,1e-12,ohm,True
+manufacturer_pdf_available,1.0,1.0,boolean,True
+prysmian_baltics_pdf_available,1.0,1.0,boolean,True
+nexans_technical_guide_pdf_available,1.0,1.0,boolean,True
+flat_fem_vs_analytical_reactance,0.3094564611483499,1.0,%,True
+trefoil_fem_vs_analytical_reactance,0.19610266748294009,1.0,%,True

@@ -1,0 +1,6 @@
+quantity,active_power_w,reactive_power_var
+source_complex_power,58.9886865193717,45.337252659898624
+cable_terminal_complex_power,58.9886865193717,45.33725265989864
+conductor_joule_losses,58.201381991914964,0.0
+screen_joule_losses,0.7873045274683362,0.0
+total_joule_losses,58.9886865193833,0.0

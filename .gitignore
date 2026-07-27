@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+tmp/
+
+# Large, reproducible FEM solver artefacts
+outputs/getdp/
+outputs/mesh/
+outputs/*.msh
+outputs/*.res
+outputs/*.pos
+
+# Local Word rendering and QA intermediates
+outputs/reports/word_qa*/
+outputs/reports/word_qa*.json
+
+# Download archive duplicated by the extracted GetDP runtime
+tools/getdp/*.zip

@@ -1,0 +1,10 @@
+parameter,unit,catalogue_value,model_value,catalogue_page,model_note
+rated_voltage,kV,20/35,20/35,3,Cable class used in the study
+nominal_conductor_area,mm2,150,153.938040,7,14 mm circular geometry; electrical conductivity calibrated to catalogue Rdc
+conductor_diameter,mm,14.0,14.0,7,Exact geometric input
+diameter_over_insulation,mm,33.1,33.1,7,Exact geometric input
+overall_diameter,mm,39.0,39.0,7,Exact geometric input
+copper_screen_area,mm2,6,6,3,Equivalent annulus with conductivity scaling
+maximum_dc_resistance_20c,ohm/km,0.206,0.206,7,Electrical calibration target
+calculated_flat_R1_ac_20c,ohm/km,not listed,0.210029097,7,Gmsh/GetDP result at 60 Hz
+calculated_trefoil_R1_ac_20c,ohm/km,not listed,0.208647801,7,Gmsh/GetDP result at 60 Hz

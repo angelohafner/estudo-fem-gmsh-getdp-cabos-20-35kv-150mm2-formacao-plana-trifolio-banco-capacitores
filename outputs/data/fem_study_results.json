@@ -1,0 +1,179 @@
+{
+  "generated_at_utc": "2026-07-26T18:56:07.064881+00:00",
+  "configuration_file": "config\\cable_system.yaml",
+  "catalogue": {
+    "manufacturer": "Prysmian",
+    "document": "MV_003_02_PT_Voltalene_XLPE_90",
+    "url": "https://latam.prysmian.com/sites/latam.prysmian.com/files/media/documents/MV_003_02_PT_Voltalene_XLPE_90.pdf",
+    "local_file": "docs/sources/prysmian_voltalene_20_35kv.pdf",
+    "product_code": "46564537"
+  },
+  "geometry": {
+    "phase_sequence": [
+      "A",
+      "B",
+      "C"
+    ],
+    "cable_pitch_m": 0.04,
+    "cable_clearance_m": 0.001,
+    "outer_domain_radius_m": 1.0,
+    "mesh_nodes": 21545,
+    "mesh_triangles": 42983
+  },
+  "cases": {
+    "dc_20c": {
+      "frequency_hz": 0.0,
+      "temperature_deg_c": 20.0,
+      "positive_sequence_impedance_ohm_per_m": {
+        "real": 0.00020600000000000002,
+        "imag": 2.5414277164218885e-20,
+        "magnitude": 0.00020600000000000002
+      },
+      "resistance_ohm_per_km": 0.20600000000000002,
+      "reactance_ohm_per_km": 2.5414277164218884e-17,
+      "impedance_magnitude_ohm_per_km": 0.20600000000000002,
+      "impedance_angle_deg": 7.0685962178905256e-15,
+      "phase_impedances_ohm_per_m": {
+        "A": {
+          "real": 0.0002060000000000002,
+          "imag": 0.0,
+          "magnitude": 0.0002060000000000002
+        },
+        "B": {
+          "real": 0.00020599999999999986,
+          "imag": 3.521049840790216e-20,
+          "magnitude": 0.00020599999999999986
+        },
+        "C": {
+          "real": 0.00020599999999999997,
+          "imag": 3.521049840790216e-20,
+          "magnitude": 0.00020599999999999997
+        }
+      },
+      "screen_currents_a": {
+        "screen_0_A": {
+          "real": 0.0,
+          "imag": 0.0,
+          "magnitude": 0.0
+        },
+        "screen_1_B": {
+          "real": 0.0,
+          "imag": 0.0,
+          "magnitude": 0.0
+        },
+        "screen_2_C": {
+          "real": 0.0,
+          "imag": 0.0,
+          "magnitude": 0.0
+        }
+      },
+      "conductor_losses_w_per_m": 0.0006180000000000001,
+      "screen_losses_w_per_m": 0.0,
+      "maximum_screen_current_ratio": 0.0,
+      "relative_residual": 1.1256252920902747e-14
+    },
+    "ac_20c": {
+      "frequency_hz": 60.0,
+      "temperature_deg_c": 20.0,
+      "positive_sequence_impedance_ohm_per_m": {
+        "real": 0.0002100252744419663,
+        "imag": 0.00016718729361442274,
+        "magnitude": 0.0002684440482680487
+      },
+      "resistance_ohm_per_km": 0.2100252744419663,
+      "reactance_ohm_per_km": 0.16718729361442275,
+      "impedance_magnitude_ohm_per_km": 0.2684440482680487,
+      "impedance_angle_deg": 38.52098771042332,
+      "phase_impedances_ohm_per_m": {
+        "A": {
+          "real": 0.0002525650369237827,
+          "imag": 0.0001703432995875884,
+          "magnitude": 0.000304640669626855
+        },
+        "B": {
+          "real": 0.000212695315505633,
+          "imag": 0.00014874797879465055,
+          "magnitude": 0.0002595481813335138
+        },
+        "C": {
+          "real": 0.00016481547089648322,
+          "imag": 0.00018247060246102918,
+          "magnitude": 0.00024588546156558436
+        }
+      },
+      "screen_currents_a": {
+        "screen_0_A": {
+          "real": -0.016000957745307107,
+          "imag": -0.02974947535763692,
+          "magnitude": 0.03377960823961329
+        },
+        "screen_1_B": {
+          "real": -0.018189851845320824,
+          "imag": 0.012958260180642622,
+          "magnitude": 0.02233354465963586
+        },
+        "screen_2_C": {
+          "real": 0.022146735585886593,
+          "imag": 0.02957193851202612,
+          "magnitude": 0.036945601151831715
+        }
+      },
+      "conductor_losses_w_per_m": 0.0006205362923010784,
+      "screen_losses_w_per_m": 9.433467553766983e-06,
+      "maximum_screen_current_ratio": 0.03694560115183168,
+      "relative_residual": 1.2108846999903762e-13
+    },
+    "ac_90c": {
+      "frequency_hz": 60.0,
+      "temperature_deg_c": 90.0,
+      "positive_sequence_impedance_ohm_per_m": {
+        "real": 0.00026727319835654966,
+        "imag": 0.00016728173525711444,
+        "magnitude": 0.0003153064247844799
+      },
+      "resistance_ohm_per_km": 0.26727319835654967,
+      "reactance_ohm_per_km": 0.16728173525711446,
+      "impedance_magnitude_ohm_per_km": 0.3153064247844799,
+      "impedance_angle_deg": 32.041747202901334,
+      "phase_impedances_ohm_per_m": {
+        "A": {
+          "real": 0.0003105061027740698,
+          "imag": 0.00017143415648751152,
+          "magnitude": 0.0003546881868212216
+        },
+        "B": {
+          "real": 0.0002694704972126634,
+          "imag": 0.000149284529919281,
+          "magnitude": 0.00030805879266993945
+        },
+        "C": {
+          "real": 0.0002218429950829157,
+          "imag": 0.00018112651936455095,
+          "magnitude": 0.0002863933143152536
+        }
+      },
+      "screen_currents_a": {
+        "screen_0_A": {
+          "real": -0.012536992836582774,
+          "imag": -0.023625784287191344,
+          "magnitude": 0.026746100137579408
+        },
+        "screen_1_B": {
+          "real": -0.014554977734845452,
+          "imag": 0.009948479991991067,
+          "magnitude": 0.017630077453400297
+        },
+        "screen_2_C": {
+          "real": 0.016918452432323067,
+          "imag": 0.023233252673832562,
+          "magnitude": 0.02874052996224889
+        }
+      },
+      "conductor_losses_w_per_m": 0.000794322068703445,
+      "screen_losses_w_per_m": 7.414738727158184e-06,
+      "maximum_screen_current_ratio": 0.028740529962248903,
+      "relative_residual": 1.5789068003808618e-13
+    }
+  },
+  "validation_passed": true
+}

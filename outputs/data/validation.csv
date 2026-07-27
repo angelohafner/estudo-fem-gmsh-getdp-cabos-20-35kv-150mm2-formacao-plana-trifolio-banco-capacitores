@@ -1,0 +1,8 @@
+check,value,limit,passed
+DC resistance versus catalogue,1.347358e-14 %,<= 0.2 %,True
+Maximum imposed-current error,1.023575e-15 A,<= 1e-7 A,True
+Maximum linear-system residual,1.578907e-13,<= 1e-8,True
+AC resistance not below DC resistance,0.210025274 versus 0.206000000 ohm/km,Rac >= Rdc,True
+Loss-based resistance agreement,1.683345e-02 %,<= 0.2 %,True
+Mesh sensitivity of impedance magnitude,0.032700 %,<= 0.5 %,True
+Outer-boundary sensitivity of impedance magnitude,0.036366 %,<= 0.5 %,True

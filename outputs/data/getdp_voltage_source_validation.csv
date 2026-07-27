@@ -1,0 +1,12 @@
+metric,value,limit,passed
+kcl_residual_magnitude_a,8.881784197001252e-16,1e-09,True
+receiver_star_spread_v,5.117875266520903e-16,1e-09,True
+receiver_star_matrix_error_v,1.302767791228926e-12,1e-09,True
+source_zero_sequence_percent,8.326672684688674e-15,1e-09,True
+source_negative_sequence_percent,5.551115123125783e-15,1e-09,True
+current_zero_sequence_percent,1.4437240066876113e-14,1e-09,True
+source_active_power_error_percent,1.967014958224186e-11,1e-08,True
+source_cable_power_error_percent,1.9101005225553758e-14,1e-08,True
+matrix_current_A_error_percent,3.3370886499869275e-11,1e-06,True
+matrix_current_B_error_percent,4.467765276105404e-11,1e-06,True
+matrix_current_C_error_percent,1.9674900634066374e-11,1e-06,True
